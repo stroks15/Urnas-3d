@@ -9,6 +9,13 @@ async function openStudio(page: Page) {
   // The studio must not depend on third-party hosts (HDR, fonts): the APK may be offline.
   await page.route(url => !["127.0.0.1", ""].includes(url.hostname), route => route.abort());
   await page.goto("/", { waitUntil: "domcontentloaded" });
+  // Fase 3: la bienvenida cubre el estudio hasta pulsar "Empezar a diseñar".
+  const start = page.getByRole("button", { name: "Empezar a diseñar" });
+  // La bienvenida aparece al hidratarse React, después de domcontentloaded:
+  // hay que esperarla, si no el clic se pierde y el diálogo bloquea el resto.
+  await start.waitFor({ state: "visible", timeout: 15_000 }).catch(() => {});
+  if (await start.isVisible().catch(() => false)) await start.click();
+  await expect(page.getByRole("button", { name: "Empezar a diseñar" })).toHaveCount(0, { timeout: 10_000 }).catch(() => {});
   await expect(page.locator(".scene canvas")).toBeVisible({ timeout: 30_000 });
   return pageErrors;
 }
@@ -34,7 +41,9 @@ test("the 3D studio hydrates and creates a WebGL canvas", async ({ page }) => {
 });
 
 test("all bases, species, finishes, modes and engraving zones render without errors", async ({ page }) => {
-  test.setTimeout(180_000);
+  // SwiftShader (software) renderiza cada clic en segundos: 61 clics + modos.
+  // En GPU real la app es rápida; el tiempo extra es del render por software.
+  test.setTimeout(420_000);
   const pageErrors = await openStudio(page);
   const sections = page.locator(".panel > .section");
   const bases = sections.nth(0).locator(".grid button");
@@ -42,7 +51,7 @@ test("all bases, species, finishes, modes and engraving zones render without err
   const finishes = page.locator(".finishes button");
   await expect(bases).toHaveCount(21);
   await expect(species).toHaveCount(25);
-  await expect(finishes).toHaveCount(6);
+  await expect(finishes).toHaveCount(7); // Fase 5: + Cromado espejo extra
   for (const group of [bases, species, finishes, page.locator(".paws button")]) {
     for (let i = 0; i < (await group.count()); i++) {
       await group.nth(i).click();
@@ -50,7 +59,7 @@ test("all bases, species, finishes, modes and engraving zones render without err
     }
   }
   await page.getByPlaceholder("Siempre estarás en nuestro corazón").fill("Siempre contigo, pequeña ñ");
-  for (const name of ["Solo animal", "Solo huella", "Animal + huella", "Sobresaliente", "Hundida", "Tapa superior", "Trasera", "Lateral derecho", "Frontal", "Solo base", "Solo figura", "Toda la pieza"]) {
+  for (const name of ["Solo animal", "Solo huella", "Animal + huella", "Sobresaliente", "Hundida", "Tapa superior", "Trasera", "Lateral derecho", "Frontal", "Solo base", "Solo figura", "Toda la pieza", "Cromado espejo", "Pelaje mate"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await page.waitForTimeout(80);
   }

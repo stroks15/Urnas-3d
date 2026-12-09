@@ -1,5 +1,5 @@
-const CACHE_NAME = "nextli-urnas-v4-react19";
-const APP_SHELL = ["/", "/manifest.json", "/icon.svg", "/fonts/DejaVuSans.ttf"];
+const CACHE_NAME = "nextli-urnas-v5-fase3";
+const APP_SHELL = ["/", "/manifest.json", "/icon.svg", "/icon-192.png", "/icon-512.png", "/fonts/DejaVuSans.ttf"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {

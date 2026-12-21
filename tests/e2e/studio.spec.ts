@@ -28,6 +28,9 @@ async function expectHealthy(page: Page, pageErrors: string[]) {
 }
 
 test("the 3D studio hydrates and creates a WebGL canvas", async ({ page }) => {
+  // Fase 6: el gato GLB se decodifica (meshopt) y SwiftShader renderiza por
+  // software; en GPU real es rápido, el tiempo extra es del entorno de prueba.
+  test.setTimeout(120_000);
   const pageErrors = await openStudio(page);
   const info = await page.locator(".scene canvas").evaluate((element: HTMLCanvasElement) => ({
     width: element.clientWidth,
@@ -87,6 +90,7 @@ test("exports PNG, STL and GLB files", async ({ page }) => {
 });
 
 test("cloud save reports its status without breaking the studio", async ({ page }) => {
+  test.setTimeout(120_000); // ver nota de SwiftShader + GLB en la primera prueba
   const pageErrors = await openStudio(page);
   await page.getByRole("button", { name: "Respaldar en la nube" }).click();
   await expect(page.getByRole("status")).toContainText(/Supabase|guardar/i, { timeout: 20_000 });

@@ -31,7 +31,7 @@ export type GlbModelEntry = {
 const FORGE = "three.ws Forge (cuenta gratuita)";
 
 export const URN_GLB_MODELS: Record<string, GlbModelEntry> = {
-  luna: { path: null, source: null, attribution: null, caveat: "Forge no logró la Luna usable; sigue la procedural por foto." },
+  luna: { path: "/models/urnas/luna.glb", source: "Hyper3D Rodin (créditos gratuitos)", attribution: null, caveat: "Media luna limpia de Rodin; proporción escalada en la app. Fallback procedural por foto si falta el GLB." },
   clasica: { path: "/models/urnas/clasica.glb", source: FORGE, attribution: null, caveat: null },
   corazon: {
     path: "/models/urnas/corazon.glb",
@@ -56,8 +56,10 @@ export const URN_GLB_MODELS: Record<string, GlbModelEntry> = {
 export const ANIMAL_GLB_MODELS: Record<string, GlbModelEntry> = {
   Perro: { path: "/models/animales/perro.glb", source: FORGE, attribution: null, caveat: null },
   Gato: { path: "/models/animales/gato.glb", source: FORGE, attribution: null, caveat: null },
-  Conejo: { path: null, source: null, attribution: null, caveat: null },
-  Tortuga: { path: null, source: null, attribution: null, caveat: null },
+  Conejo: { path: "/models/animales/conejo.glb", source: "Hyper3D Rodin (créditos gratuitos)", attribution: null, caveat: null },
+  "Loro / Periquito": { path: "/models/animales/loro.glb", source: "Hyper3D Rodin (créditos gratuitos)", attribution: null, caveat: "Trae una ramita pequeña bajo las patas." },
+  "Hámster": { path: "/models/animales/hamster.glb", source: "Hyper3D Rodin (créditos gratuitos)", attribution: null, caveat: null },
+  Tortuga: { path: "/models/animales/tortuga.glb", source: "Hyper3D Rodin (créditos gratuitos)", attribution: null, caveat: null },
 };
 
 export function glbPathForUrn(baseId: string): string | null {
@@ -68,7 +70,7 @@ export function glbPathForAnimal(animal: string): string | null {
   return ANIMAL_GLB_MODELS[animal]?.path ?? null;
 }
 
-/** Modelos GLB reales registrados: 4 urnas limpias + perro y gato. */
+/** Modelos GLB reales registrados: 5 urnas limpias + 6 animales separados. */
 export const REGISTERED_GLB_COUNT =
   Object.values(URN_GLB_MODELS).filter((m) => m.path).length +
   Object.values(ANIMAL_GLB_MODELS).filter((m) => m.path).length;

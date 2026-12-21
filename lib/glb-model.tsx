@@ -26,12 +26,16 @@ type GlbModelProps = {
   bottomY?: number;
   /** Giro inicial en Y (radianes) para que el frente mire a +Z. */
   rotationY?: number;
+  /** Giro inicial en X (p. ej. huesito GLB viene acostado plano). */
+  rotationX?: number;
+  /** Giro inicial en Z (Luna Arco: media luna convexa). */
+  rotationZ?: number;
   /** Estiramiento vertical extra (p. ej. el huesito de Forge es muy delgado). */
   scaleY?: number;
   onReady?: () => void;
 };
 
-function GlbModel({ path, material, targetHeight, targetWidth, bottomY = 0, rotationY = 0, scaleY = 1, onReady }: GlbModelProps) {
+function GlbModel({ path, material, targetHeight, targetWidth, bottomY = 0, rotationY = 0, rotationX = 0, rotationZ = 0, scaleY = 1, onReady }: GlbModelProps) {
   const gltf = useGLTF(path, false, true);
   const readyFor = useRef<string | null>(null);
 
@@ -44,6 +48,8 @@ function GlbModel({ path, material, targetHeight, targetWidth, bottomY = 0, rota
         child.receiveShadow = true;
       }
     });
+    clone.rotation.x = rotationX;
+    clone.rotation.z = rotationZ;
     clone.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(clone);
     const size = box.getSize(new THREE.Vector3());
@@ -58,7 +64,7 @@ function GlbModel({ path, material, targetHeight, targetWidth, bottomY = 0, rota
     group.rotation.y = rotationY;
     group.position.y = bottomY;
     return group;
-  }, [gltf, material, targetHeight, targetWidth, bottomY, rotationY, scaleY]);
+  }, [gltf, material, targetHeight, targetWidth, bottomY, rotationY, rotationX, rotationZ, scaleY]);
 
   useEffect(() => {
     if (readyFor.current !== path) {

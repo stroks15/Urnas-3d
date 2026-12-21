@@ -23,14 +23,14 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 export const MIRROR_CHROME = {
   id: "mirror",
   label: "Cromado espejo extra",
-  color: "#f4f6f8",
+  color: "#ccd4dc",
   metalness: 1.0,
-  roughness: 0.05,
+  roughness: 0.08,
   clearcoat: 1,
   clearcoatRoughness: 0.05,
   /** Cuánto refleja el entorno: 1.8 en la urna, 2.1 en la tapa (más clara). */
-  envMapIntensity: 1.8,
-  envMapIntensityLid: 2.1,
+  envMapIntensity: 1.15,
+  envMapIntensityLid: 1.35,
 } as const;
 
 /** Intensidad de reflejo del entorno según el acabado de la pieza. */

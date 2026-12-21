@@ -2,3 +2,73 @@
 .export-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.export-row .btn{justify-content:center;min-height:48px}@media(max-width:480px){.export-row{grid-template-columns:1fr 1fr}.export-row .btn{font-size:11px;padding:8px 5px}}.cloud-save{width:100%;justify-content:center;min-height:48px;margin-top:8px}.toast{display:none}@media(max-width:850px){.toast{display:block;position:absolute;top:8px;left:8px;right:8px;padding:8px 10px;border-radius:8px;background:#0c131de6;color:#7ee0b2;font-size:11px;pointer-events:none}}
 .field input[type=range]{padding:0;background:transparent;border:0;height:28px;accent-color:#00e5ff}
 .intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#0b0e14f2;padding:16px}.intro-card{max-width:480px;width:100%;background:#131722;border:1px solid #334155;border-radius:16px;padding:22px;line-height:1.6}.intro-card h1{font-size:22px;margin:0 0 8px}.intro-card ol{padding-left:20px;margin:12px 0}.intro-card .primary{margin-top:10px}.intro-card .btn{width:100%;justify-content:center;margin-top:8px;min-height:48px}
+
+/* Rediseño referencia Edgar 2026-12-21: especie izquierda en círculos,
+   vista previa grande derecha, diseño de urna abajo, ajustes a la derecha. */
+.dragmode{position:absolute;top:10px;left:10px;z-index:3;display:flex;gap:6px}
+.dragmode .btn{padding:8px 10px;font-size:11px;background:#141d28e6}
+.dragmode .btn.active{border-color:#00e5ff;box-shadow:0 0 0 1px #00e5ff66;color:#fff}
+.scene{cursor:grab}.scene:active{cursor:grabbing}
+@media(min-width:851px){
+  .layout{grid-template-columns:320px minmax(0,1fr) 340px;grid-template-areas:"especie preview s3" "especie urnas s4" "especie urnas s5" "especie urnas s6";align-items:start}
+  .panel{display:contents}
+  .preview{grid-area:preview;border-right:1px solid #28313d}
+  .scene{min-height:58dvh}
+  .panel>.section{padding:16px;background:#111722;border-bottom:1px solid #2b3541;margin:0}
+  .panel>.section:nth-child(1){grid-area:urnas}
+  .panel>.section:nth-child(2){grid-area:especie;position:sticky;top:60px;max-height:calc(100dvh - 60px);overflow:auto}
+  .panel>.section:nth-child(3){grid-area:s3}
+  .panel>.section:nth-child(4){grid-area:s4}
+  .panel>.section:nth-child(5){grid-area:s5}
+  .panel>.section:nth-child(6){grid-area:s6}
+  .panel>.section:nth-child(1) .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .panel>.section:nth-child(1) .choice{min-height:66px;border-radius:12px}
+}
+.species{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.species .choice{border-radius:50%;aspect-ratio:1;min-height:0;padding:8px 4px;background:radial-gradient(circle at 35% 30%,#2a3442,#161d28 70%)}
+.species .choice.active{border-color:#00e5ff;box-shadow:0 0 0 2px #00e5ff,0 0 18px #00e5ff55;color:#fff}
+.species .animal{font-size:34px;filter:grayscale(1) brightness(1.35) contrast(1.1);line-height:1}
+@media(max-width:850px){
+  .layout{display:flex;flex-direction:column}
+  .preview{order:1}
+  .panel{display:contents}
+  .panel>.section{padding:14px 13px;background:#111722;border-bottom:1px solid #2b3541;margin:0}
+  .panel>.section:nth-child(2){order:2}
+  .panel>.section:nth-child(1){order:3}
+  .panel>.section:nth-child(n+3){order:4}
+  .panel>.section:nth-child(6){padding-bottom:104px}
+  .species{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .species .animal{font-size:28px}
+  .panel>.section:nth-child(1) .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .panel>.section:nth-child(1) .choice{min-height:60px;font-size:9px;border-radius:12px}
+  .panel>.section:nth-child(1) .art{font-size:20px}
+  .brand{font-size:12px;letter-spacing:.14em}
+}
+@media(max-width:850px){.panel>*{order:4}.panel>.section:nth-child(2){order:2}.panel>.section:nth-child(1){order:3}.brand{white-space:nowrap;font-size:11px}}
+
+/* Ronda 3: orden 01 diseño y luego 02 especie en móvil, sin texto fantasma tras chips, scroll no atrapado. */
+.hint{background:#0c131dd9;padding:4px 8px;border-radius:999px}
+.dragmode .btn{background:#141d28}
+.scene canvas{touch-action:pan-y}
+@media(max-width:850px){
+  .panel>.section:nth-child(1){order:2}
+  .panel>.section:nth-child(2){order:3}
+}
+
+/* Flujo por pasos Edgar: 1 urna limpia protagonista, 2 animal, 3 personalizar. */
+.pasos{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid #28313d;font-size:11px;color:#8fa0b3}
+.pasos .activo{color:#00e5ff;font-weight:800}
+.pasos .btn{padding:6px 10px;font-size:11px}
+@media(min-width:851px){
+ .layout.paso{grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"preview panel"}
+ .layout.paso .panel{display:block;grid-area:panel;overflow:auto;max-height:calc(100dvh - 60px)}
+ .layout.paso .panel>.section{position:static;max-height:none}
+ .layout.paso .scene{min-height:62dvh}
+}
+.layout.paso-1 .panel>.section:not(:nth-child(1)),.layout.paso-2 .panel>.section:not(:nth-child(2)),.layout.paso-3 .panel>.section:nth-child(-n+2){display:none}
+.layout.paso-1 .panel>*:nth-child(n+7),.layout.paso-2 .panel>*:nth-child(n+7){display:none}
+@media(max-width:850px){
+ .preview{position:sticky;top:0;z-index:3;background:#0b0e14}
+ .scene{height:52dvh;min-height:340px}
+ .panel>.section{order:5!important}
+}

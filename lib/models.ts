@@ -1,47 +1,65 @@
 /**
- * Modelos GLB reales — REGISTRO VACÍO, LISTO PARA USAR.
+ * Modelos GLB reales de three.ws Forge (cuenta gratuita) — Fase 6.
  *
- * HOY NO HAY NINGÚN MODELO GLB EN EL PROYECTO: las urnas y los animales son
- * geometría procedural. Este registro es el hueco donde irán los GLB reales
- * cuando Edgar los genere con su cuenta GRATUITA (ver docs/modelos-3d-gratis.md).
+ * Integrados el 2026-12-21 desde los GLB generados gratis en Forge el
+ * 2026-12-08 y guardados en ~/workspace/urnas-3d-analisis/models/.
+ * Optimizados con gltf-transform + meshopt (herramienta gratuita local):
+ * se retiraron las texturas horneadas porque la app aplica su propio
+ * acabado (cromo espejo extra y demás acabados / pelaje) sobre la
+ * geometría, y cada archivo quedó muy por debajo de 2 MB.
  *
- * Cómo se usa cuando exista un modelo:
- *  1. Edgar genera el GLB (three.ws Forge gratis, Meshy, Tripo o 3D AI Studio,
- *     todos con plan gratis — nunca de pago) y lo descarga.
- *  2. El archivo se optimiza (gltfpack / Draco, < 2 MB por modelo) y se copia
- *     a public/models/ con el nombre de la clave de abajo, p. ej.
- *     public/models/urnas/luna.glb y public/models/animales/perro.glb.
- *  3. Se registra aquí su ruta y el estudio lo carga con useGLTF, con el
- *     modelo procedural actual como fallback si el GLB no está o falla.
- *  4. Atribución: si el modelo es de Meshy gratis (CC BY 4.0) hay que
- *     acreditar a Meshy en la app; los de three.ws draft y Tripo gratis
- *     tienen sus propias condiciones (ver la guía).
+ * Regla de Edgar: las urnas son limpias, sin animal ni huella; los
+ * animales son modelos separados que se agregan como capa en la app.
+ * La Luna de Forge nunca salió usable y NO está integrada: sigue la
+ * Luna procedural creada desde su foto.
  *
- * NO se ha generado ni descargado ningún GLB en esta fase: no había ninguna
- * cuenta gratuita conectada y no se gasta ningún crédito sin Edgar.
+ * Si un GLB falta o falla al cargar, el estudio usa el modelo
+ * procedural de siempre como fallback (ver lib/glb-model.tsx).
  */
 
 export type GlbModelEntry = {
-  /** Ruta en public/, p. ej. "models/urnas/luna.glb". null = aún no existe. */
+  /** Ruta en public/, p. ej. "/models/urnas/clasica.glb". null = aún no existe. */
   path: string | null;
-  /** Origen gratuito del modelo, p. ej. "three.ws (draft TRELLIS)". */
+  /** Origen gratuito del modelo. */
   source: string | null;
-  /** Atribución obligatoria, si la licencia la exige (Meshy CC BY 4.0). */
+  /** Atribución obligatoria, si la licencia la exige. */
   attribution: string | null;
+  /** Advertencia conocida del modelo, si la hay. */
+  caveat: string | null;
 };
 
+const FORGE = "three.ws Forge (cuenta gratuita)";
+
 export const URN_GLB_MODELS: Record<string, GlbModelEntry> = {
-  luna: { path: null, source: null, attribution: null },
-  clasica: { path: null, source: null, attribution: null },
-  corazon: { path: null, source: null, attribution: null },
-  "casita-lisa": { path: null, source: null, attribution: null },
+  luna: { path: null, source: null, attribution: null, caveat: "Foto de Edgar 11053_1_8oj1.jpg: contenedor acostado con tapa plana; el GLB Rodin acostado se lee como gota, por eso manda la Luna procedural por foto. El archivo luna.glb queda guardado sin usar." },
+  clasica: { path: "/models/urnas/clasica.glb", source: FORGE, attribution: null, caveat: null },
+  corazon: {
+    path: "/models/urnas/corazon.glb",
+    source: FORGE,
+    attribution: null,
+    caveat: "Trae un anillo/bulto pequeño arriba, como dije; revisar si se quiere quitar.",
+  },
+  "casita-lisa": {
+    path: "/models/urnas/casita-lisa.glb",
+    source: FORGE,
+    attribution: null,
+    caveat: "La versión cromo solo existía en el archivo local descargado; esa es la integrada.",
+  },
+  huesito: {
+    path: "/models/urnas/huesito.glb",
+    source: FORGE,
+    attribution: null,
+    caveat: "Hueso delgado, extremos poco marcados.",
+  },
 };
 
 export const ANIMAL_GLB_MODELS: Record<string, GlbModelEntry> = {
-  Perro: { path: null, source: null, attribution: null },
-  Gato: { path: null, source: null, attribution: null },
-  Conejo: { path: null, source: null, attribution: null },
-  Tortuga: { path: null, source: null, attribution: null },
+  Perro: { path: "/models/animales/perro.glb", source: FORGE, attribution: null, caveat: null },
+  Gato: { path: "/models/animales/gato.glb", source: FORGE, attribution: null, caveat: null },
+  Conejo: { path: "/models/animales/conejo.glb", source: "Hyper3D Rodin (créditos gratuitos)", attribution: null, caveat: null },
+  "Loro / Periquito": { path: "/models/animales/loro.glb", source: "Hyper3D Rodin (créditos gratuitos)", attribution: null, caveat: "Trae una ramita pequeña bajo las patas." },
+  "Hámster": { path: "/models/animales/hamster.glb", source: "Hyper3D Rodin (créditos gratuitos)", attribution: null, caveat: null },
+  Tortuga: { path: "/models/animales/tortuga.glb", source: "Hyper3D Rodin (créditos gratuitos)", attribution: null, caveat: null },
 };
 
 export function glbPathForUrn(baseId: string): string | null {
@@ -52,7 +70,7 @@ export function glbPathForAnimal(animal: string): string | null {
   return ANIMAL_GLB_MODELS[animal]?.path ?? null;
 }
 
-/** Hoy siempre es 0: ningún GLB real registrado todavía. */
+/** Modelos GLB reales registrados: 4 urnas GLB limpias + Luna procedural por foto + 6 animales separados. */
 export const REGISTERED_GLB_COUNT =
   Object.values(URN_GLB_MODELS).filter((m) => m.path).length +
   Object.values(ANIMAL_GLB_MODELS).filter((m) => m.path).length;

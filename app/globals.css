@@ -45,3 +45,30 @@
   .brand{font-size:12px;letter-spacing:.14em}
 }
 @media(max-width:850px){.panel>*{order:4}.panel>.section:nth-child(2){order:2}.panel>.section:nth-child(1){order:3}.brand{white-space:nowrap;font-size:11px}}
+
+/* Ronda 3: orden 01 diseño y luego 02 especie en móvil, sin texto fantasma tras chips, scroll no atrapado. */
+.hint{background:#0c131dd9;padding:4px 8px;border-radius:999px}
+.dragmode .btn{background:#141d28}
+.scene canvas{touch-action:pan-y}
+@media(max-width:850px){
+  .panel>.section:nth-child(1){order:2}
+  .panel>.section:nth-child(2){order:3}
+}
+
+/* Flujo por pasos Edgar: 1 urna limpia protagonista, 2 animal, 3 personalizar. */
+.pasos{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid #28313d;font-size:11px;color:#8fa0b3}
+.pasos .activo{color:#00e5ff;font-weight:800}
+.pasos .btn{padding:6px 10px;font-size:11px}
+@media(min-width:851px){
+ .layout.paso{grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"preview panel"}
+ .layout.paso .panel{display:block;grid-area:panel;overflow:auto;max-height:calc(100dvh - 60px)}
+ .layout.paso .panel>.section{position:static;max-height:none}
+ .layout.paso .scene{min-height:62dvh}
+}
+.layout.paso-1 .panel>.section:not(:nth-child(1)),.layout.paso-2 .panel>.section:not(:nth-child(2)),.layout.paso-3 .panel>.section:nth-child(-n+2){display:none}
+.layout.paso-1 .panel>*:nth-child(n+7),.layout.paso-2 .panel>*:nth-child(n+7){display:none}
+@media(max-width:850px){
+ .preview{position:sticky;top:0;z-index:3;background:#0b0e14}
+ .scene{height:52dvh;min-height:340px}
+ .panel>.section{order:5!important}
+}

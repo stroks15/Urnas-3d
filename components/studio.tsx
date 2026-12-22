@@ -234,19 +234,25 @@ function Urn({
       m.bumpScale = 0.015;
     }
     if (textures.roughnessMap) m.roughnessMap = textures.roughnessMap;
+    if (base === "luna" && finishId === "mirror") {
+      // Cromo de la foto: gris plateado con volumen, no blanco lavado.
+      m.color.multiplyScalar(0.8);
+      m.roughness = 0.27;
+      m.envMapIntensity = 0.72;
+    }
     return m;
-  }, [color, metal, rough, textures, finishId]);
+  }, [color, metal, rough, textures, finishId, base]);
   const lidMat = useMemo(() => {
     const m = mat.clone();
-    if (finishId === "mirror") m.color.multiplyScalar(base === "luna" ? 0.66 : 0.82);
+    if (finishId === "mirror") m.color.multiplyScalar(base === "luna" ? 0.8 : 0.82);
     m.clearcoat = base === "luna" ? 0.55 : 1;
     m.clearcoatRoughness = base === "luna" ? 0.28 : 0.12;
     m.envMapIntensity =
-      base === "luna" ? 0.68 : chromeEnvIntensityLid(finishId, metal);
+      base === "luna" ? 0.38 : chromeEnvIntensityLid(finishId, metal);
     if (m.roughness)
       m.roughness =
         base === "luna"
-          ? 0.24
+          ? 0.38
           : Math.max(finishId === "mirror" ? 0.12 : 0.08, rough * 0.9);
     return m;
   }, [mat, metal, rough, finishId, base]);
@@ -305,12 +311,19 @@ function Urn({
   const shape = useMemo(() => {
     const s = new THREE.Shape();
     if (base === "luna") {
-      /* Foto 1000065663_0_jy5c.jpg: media luna acostada, punta izquierda afilada, extremo derecho grueso y redondeado, tapa plana. La altura del cuerpo la da la extrusión (0,64), proporción alto/ancho ~0,29 como en la foto. NO es el GLB fallido de Forge (blanco mate, LOW 10%). */ s.moveTo(
-        -1.55,
-        0.02,
-      );
-      s.bezierCurveTo(-1.15, -0.92, 1.15, -0.92, 1.55, 0.02);
-      s.bezierCurveTo(0.95, 0.34, -0.95, 0.34, -1.55, 0.02);
+      /* Fotos 11053_1_8oj1.jpg y 1000065663_0_jy5c.jpg: contenedor
+         acostado en media luna. En planta: punta trasera izquierda,
+         extremo derecho fino y afilado, curva exterior convexa al frente
+         y curva interior cóncava atrás; el cuerpo es grueso a la
+         izquierda y se afina hacia la punta derecha. +Y de la forma =
+         atrás al extruir. */
+      s.moveTo(-1.45, 0.88); // extremo trasero izquierdo grueso
+      // Curva exterior convexa (frente del contenedor)
+      s.bezierCurveTo(-1.75, -0.2, -0.55, -1.14, 0.55, -0.95);
+      s.bezierCurveTo(1.18, -0.72, 1.52, -0.34, 1.7, -0.02); // punta derecha fina
+      // Curva interior cóncava (hueco de la media luna, atrás)
+      s.bezierCurveTo(1.0, 0.42, 0.1, 0.58, -0.62, 0.45);
+      s.bezierCurveTo(-1.12, 0.36, -1.38, 0.55, -1.45, 0.88);
       s.closePath();
     } else if (base === "corazon" || base === "corazon-talavera-pewter") {
       s.moveTo(0, -0.7);
@@ -630,103 +643,78 @@ function Urn({
               position={[0, -0.72, 0]}
               rotation={[0, moonFlipped ? Math.PI : 0, 0]}
             >
-              {/* Urna lunar horizontal: cuerpo en media luna acostada y tapa superior cerrada. */}
+              {/* Contenedor Luna acostado según foto: cuerpo grueso de
+                  paredes verticales, tapa plana fina con borde biselado
+                  que sobresale apenas y filete oscuro de cierre. Sin
+                  placa ni escalón sobre la tapa: la foto no los tiene. */}
               <mesh
                 castShadow
                 receiveShadow
-                position={[0, 0.08, 0.32]}
+                position={[0, 0.04, 0.08]}
                 rotation={[-Math.PI / 2, 0, 0]}
               >
                 <extrudeGeometry
                   args={[
                     shape,
                     {
-                      depth: 0.64,
+                      depth: 0.6,
                       bevelEnabled: true,
-                      bevelSegments: 6,
-                      bevelSize: 0.055,
-                      bevelThickness: 0.055,
-                      curveSegments: 64,
+                      bevelSegments: 5,
+                      bevelSize: 0.035,
+                      bevelThickness: 0.035,
+                      curveSegments: 72,
                     },
                   ]}
                 />
                 <primitive object={mat} attach="material" />
               </mesh>
+              {/* Filete de cierre entre cuerpo y tapa */}
               <mesh
-                castShadow
-                receiveShadow
-                position={[0, 0.7, 0.32]}
+                position={[0, 0.645, 0.08]}
                 rotation={[-Math.PI / 2, 0, 0]}
-                scale={[1.035, 1.035, 1]}
+                scale={[1.012, 1.012, 1]}
               >
                 <extrudeGeometry
                   args={[
                     shape,
                     {
-                      depth: 0.13,
+                      depth: 0.016,
+                      bevelEnabled: true,
+                      bevelSegments: 2,
+                      bevelSize: 0.008,
+                      bevelThickness: 0.008,
+                      curveSegments: 72,
+                    },
+                  ]}
+                />
+                <meshPhysicalMaterial
+                  color="#2e343a"
+                  metalness={0.85}
+                  roughness={0.35}
+                />
+              </mesh>
+              {/* Tapa plana superior con borde/filete biselado */}
+              <mesh
+                castShadow
+                receiveShadow
+                position={[0, 0.665, 0.08]}
+                rotation={[-Math.PI / 2, 0, 0]}
+                scale={[1.022, 1.022, 1]}
+              >
+                <extrudeGeometry
+                  args={[
+                    shape,
+                    {
+                      depth: 0.085,
                       bevelEnabled: true,
                       bevelSegments: 6,
-                      bevelSize: 0.055,
-                      bevelThickness: 0.07,
-                      curveSegments: 64,
+                      bevelSize: 0.045,
+                      bevelThickness: 0.045,
+                      curveSegments: 72,
                     },
                   ]}
                 />
                 <primitive object={lidMat} attach="material" />
-              </mesh>
-              {/* Escalón superior de la tapa: rompe el plano quemado y da volumen. */}
-              <mesh
-                castShadow
-                receiveShadow
-                position={[0, 0.885, 0.32]}
-                rotation={[-Math.PI / 2, 0, 0]}
-                scale={[0.82, 0.82, 1]}
-              >
-                <extrudeGeometry
-                  args={[
-                    shape,
-                    {
-                      depth: 0.035,
-                      bevelEnabled: true,
-                      bevelSegments: 5,
-                      bevelSize: 0.035,
-                      bevelThickness: 0.035,
-                      curveSegments: 64,
-                    },
-                  ]}
-                />
-                <meshPhysicalMaterial
-                  color="#4d565f"
-                  metalness={1}
-                  roughness={0.42}
-                  clearcoat={0.2}
-                  clearcoatRoughness={0.32}
-                  envMapIntensity={0.28}
-                />
-              </mesh>
-              <mesh
-                position={[0, 0.69, 0.32]}
-                rotation={[-Math.PI / 2, 0, 0]}
-                scale={[1.045, 1.045, 1]}
-              >
-                <extrudeGeometry
-                  args={[
-                    shape,
-                    {
-                      depth: 0.018,
-                      bevelEnabled: true,
-                      bevelSegments: 3,
-                      bevelSize: 0.012,
-                      bevelThickness: 0.01,
-                      curveSegments: 64,
-                    },
-                  ]}
-                />
-                <meshPhysicalMaterial
-                  color="#444b53"
-                  metalness={0.9}
-                  roughness={0.25}
-                />
               </mesh>
             </group>
           ) : base === "talavera-pewter" ? (
@@ -1933,7 +1921,7 @@ function CameraRig({
   const scene = useThree((s) => s.scene);
   const size = useThree((s) => s.size);
   useEffect(() => {
-    if (size.width < size.height) camera.position.set(0, 2.6, 8.6);
+    if (size.width < size.height) camera.position.set(0, 3.5, 8.3);
   }, [size, camera]);
   const controls = useThree((s) => s.controls) as unknown as {
     target: { set: (x: number, y: number, z: number) => void };
@@ -2000,7 +1988,7 @@ function Scene(
       shadows
       frameloop="demand"
       dpr={[1, 1.6]}
-      camera={{ position: [0, 2.0, 6.4], fov: 38 }}
+      camera={{ position: [0, 2.95, 5.9], fov: 38 }}
       gl={{
         preserveDrawingBuffer: false,
         antialias: true,
@@ -2075,7 +2063,7 @@ export default function Studio() {
     [mode, setMode] = useState("both"),
     [name, setName] = useState("Luna"),
     [dates, setDates] = useState("2018 – 2026"),
-    [angle, setAngle] = useState(24),
+    [angle, setAngle] = useState(338),
     [status, setStatus] = useState(""),
     [photo, setPhoto] = useState(""),
     [pawStyle, setPawStyle] = useState(0),
@@ -2107,8 +2095,8 @@ export default function Studio() {
   const [dragMode, setDragMode] = useState("urna");
   const [animalTilt, setAnimalTilt] = useState(0);
   const dragRef = useRef<{ x: number; y: number } | null>(null);
-  const giroObjetivo = useRef({ urna: 24, figura: 0, inclinacion: 0 });
-  const giroActual = useRef({ urna: 24, figura: 0, inclinacion: 0 });
+  const giroObjetivo = useRef({ urna: 338, figura: 0, inclinacion: 0 });
+  const giroActual = useRef({ urna: 338, figura: 0, inclinacion: 0 });
   const giroRaf = useRef(0);
   const giroTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fijarGiro = (v: { urna: number; figura: number; inclinacion: number }) => {
@@ -2329,7 +2317,7 @@ export default function Studio() {
     setName("Luna");
     setDates("2018 – 2026");
     setDedication("");
-    fijarGiro({ urna: 24, figura: 0, inclinacion: 0 });
+    fijarGiro({ urna: 338, figura: 0, inclinacion: 0 });
     setMoonFlipped(false);
     setPawZone("tapa");
     setPawDX(0);
@@ -2515,24 +2503,24 @@ export default function Studio() {
             </span>
             <span>360° · táctil</span>
           </div>
-          <div className="pasos" aria-label="Pasos del diseño">
+          <nav className="pasos" aria-label="Pasos del diseño">
             <button type="button" className={"paso-btn " + (paso === 1 ? "activo" : "")} aria-current={paso === 1 ? "step" : undefined} onClick={() => irAPaso(1)}>1 · Escoger urna</button>
             <button type="button" className={"paso-btn " + (paso === 2 ? "activo" : "")} aria-current={paso === 2 ? "step" : undefined} onClick={() => irAPaso(2)}>2 · Escoger animal</button>
             <button type="button" className={"paso-btn " + (paso === 3 ? "activo" : "")} aria-current={paso === 3 ? "step" : undefined} disabled={!animalElegido} title={animalElegido ? "Personalizar" : "Primero escoge un animal"} onClick={() => irAPaso(3)}>3 · Personalizar</button>
             <span className="paso-ayuda">{paso === 1 ? "Toca una urna para avanzar →" : paso === 2 ? "Toca un animal para avanzar →" : "Ajusta huella, grabado y giro"}</span>
             {paso > 1 && (
-              <button className="btn" onClick={() => irAPaso(1)}>
+              <button type="button" className="btn" onClick={() => irAPaso(1)}>
                 ← Volver a urnas
               </button>
             )}
             {paso === 3 && (
               <>
-                <button className="btn" onClick={() => irAPaso(2)}>
+                <button type="button" className="btn" onClick={() => irAPaso(2)}>
                   Cambiar animal
                 </button>
               </>
             )}
-          </div>
+          </nav>
           <div
             className="scene"
             data-pose={pose}
@@ -2578,6 +2566,9 @@ export default function Studio() {
               ].map(([id, label]) => (
                 <button
                   key={id}
+                  type="button"
+                  aria-pressed={dragMode === id}
+                  data-drag-mode={id}
                   className={"btn " + (dragMode === id ? "active" : "")}
                   onClick={() => setDragMode(id)}
                 >
@@ -2681,18 +2672,23 @@ export default function Studio() {
             )}
             <div className="turn" onPointerDown={(e) => e.stopPropagation()}>
               <button
+                type="button"
+                data-giro="-45"
                 aria-label={dragMode === "figura" ? "Girar figura −45 grados" : "Girar urna −45 grados"}
                 onClick={() => girar(dragMode === "figura" ? "figura" : "urna", -45)}
               >
                 <RotateCcw size={14} /> −45°
               </button>
               <button
+                type="button"
+                data-giro="+45"
                 aria-label={dragMode === "figura" ? "Girar figura +45 grados" : "Girar urna +45 grados"}
                 onClick={() => girar(dragMode === "figura" ? "figura" : "urna", 45)}
               >
                 <RotateCw size={14} /> +45°
               </button>
               <button
+                type="button"
                 aria-label="Acercar"
                 onClick={() =>
                   setCameraView({ name: "acercar", n: cameraView.n + 1 })
@@ -2701,6 +2697,7 @@ export default function Studio() {
                 +
               </button>
               <button
+                type="button"
                 aria-label="Alejar"
                 onClick={() =>
                   setCameraView({ name: "alejar", n: cameraView.n + 1 })
@@ -2751,7 +2748,7 @@ export default function Studio() {
                     setBase(id);
                     fijarGiro({
                       ...giroActual.current,
-                      urna: id === "luna" ? 24 : 0,
+                      urna: id === "luna" ? 338 : 0,
                     });
                     irAPaso(2);
                     if (id === "corazon-talavera-pewter") setFinish(6);

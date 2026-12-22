@@ -106,3 +106,7 @@
  .paso-ayuda{flex-basis:100%}
 }
 @media(max-width:850px){.panel>.section{scroll-margin-top:calc(52dvh + 150px)}}
+
+/* PR6: taps sin retardo ni captura de la escena. */
+.paso-btn,.turn button,.dragmode .btn,.posebar .btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.turn{pointer-events:auto}

@@ -77,3 +77,15 @@
 .bar{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
 .pasos .btn,.dragmode .btn{min-height:48px}
 @media(max-width:850px){.preview{padding-top:env(safe-area-inset-top)}.hint{left:max(16px,env(safe-area-inset-left))}.turn{right:max(12px,env(safe-area-inset-right))}}
+
+/* Pose accesible sobre la vista previa, nunca bajo la barra móvil Guardar PNG. */
+.posebar{position:absolute;left:12px;bottom:58px;z-index:6;display:flex;gap:6px}
+.posebar .btn{min-height:48px;padding:10px 14px;background:#141d28f2;box-shadow:0 4px 16px #0008}
+.posebar .btn.active{border-color:#00e5ff;box-shadow:0 0 0 1px #00e5ff66;color:#fff}
+@media(max-width:850px){
+ .panel>.section{scroll-margin-bottom:104px}
+ .layout.paso-2 .panel>.section:nth-child(2),
+ .layout.paso-3 .panel>.section:nth-child(6){padding-bottom:118px}
+ .posebar{left:max(12px,env(safe-area-inset-left));bottom:62px}
+ .hint{display:none}
+}

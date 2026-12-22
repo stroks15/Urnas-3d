@@ -238,14 +238,18 @@ function Urn({
   }, [color, metal, rough, textures, finishId]);
   const lidMat = useMemo(() => {
     const m = mat.clone();
-    if (finishId === "mirror") m.color.multiplyScalar(0.82);
-    m.clearcoat = 1;
-    m.clearcoatRoughness = finishId === "mirror" ? 0.12 : 0.12;
-    m.envMapIntensity = chromeEnvIntensityLid(finishId, metal);
+    if (finishId === "mirror") m.color.multiplyScalar(base === "luna" ? 0.66 : 0.82);
+    m.clearcoat = base === "luna" ? 0.55 : 1;
+    m.clearcoatRoughness = base === "luna" ? 0.28 : 0.12;
+    m.envMapIntensity =
+      base === "luna" ? 0.68 : chromeEnvIntensityLid(finishId, metal);
     if (m.roughness)
-      m.roughness = Math.max(finishId === "mirror" ? 0.12 : 0.08, rough * 0.9);
+      m.roughness =
+        base === "luna"
+          ? 0.24
+          : Math.max(finishId === "mirror" ? 0.12 : 0.08, rough * 0.9);
     return m;
-  }, [mat, metal, rough, finishId]);
+  }, [mat, metal, rough, finishId, base]);
   useEffect(
     () => () => {
       mat.dispose();
@@ -659,21 +663,51 @@ function Urn({
                   args={[
                     shape,
                     {
-                      depth: 0.105,
+                      depth: 0.13,
                       bevelEnabled: true,
-                      bevelSegments: 5,
-                      bevelSize: 0.04,
-                      bevelThickness: 0.03,
+                      bevelSegments: 6,
+                      bevelSize: 0.055,
+                      bevelThickness: 0.07,
                       curveSegments: 64,
                     },
                   ]}
                 />
                 <primitive object={lidMat} attach="material" />
               </mesh>
+              {/* Escalón superior de la tapa: rompe el plano quemado y da volumen. */}
               <mesh
-                position={[0, 0.704, 0.32]}
+                castShadow
+                receiveShadow
+                position={[0, 0.885, 0.32]}
                 rotation={[-Math.PI / 2, 0, 0]}
-                scale={[1.015, 1.015, 1]}
+                scale={[0.82, 0.82, 1]}
+              >
+                <extrudeGeometry
+                  args={[
+                    shape,
+                    {
+                      depth: 0.035,
+                      bevelEnabled: true,
+                      bevelSegments: 5,
+                      bevelSize: 0.035,
+                      bevelThickness: 0.035,
+                      curveSegments: 64,
+                    },
+                  ]}
+                />
+                <meshPhysicalMaterial
+                  color="#4d565f"
+                  metalness={1}
+                  roughness={0.42}
+                  clearcoat={0.2}
+                  clearcoatRoughness={0.32}
+                  envMapIntensity={0.28}
+                />
+              </mesh>
+              <mesh
+                position={[0, 0.69, 0.32]}
+                rotation={[-Math.PI / 2, 0, 0]}
+                scale={[1.045, 1.045, 1]}
               >
                 <extrudeGeometry
                   args={[
@@ -987,12 +1021,12 @@ function Urn({
         <group
           position={[
             spots.figure[0],
-            spots.figure[1] + (animalGlb ? (pose === "acostado" ? -0.34 : 0.01) : 0.18),
-            spots.figure[2],
+            spots.figure[1] + (animalGlb ? (pose === "acostado" ? 0.04 : 0.01) : 0.18),
+            spots.figure[2] + (animalGlb && pose === "acostado" ? 0.3 : 0),
           ]}
           rotation={[
             (animalTilt * Math.PI) / 180 +
-              (pose === "acostado" && animalGlb ? -1.15 : 0),
+              (pose === "acostado" && animalGlb ? -1.38 : 0),
             (animalAngle * Math.PI) / 180,
             0,
           ]}
@@ -1052,7 +1086,7 @@ function Urn({
               );
               return (
                 <group
-                  rotation={[pose === "acostado" ? 0.45 : 0, 0, 0]}
+                  rotation={[pose === "acostado" ? -0.95 : 0, 0, 0]}
                   position={[0, pose === "acostado" ? -0.16 : 0, 0]}
                 >
                   {part(
@@ -2074,31 +2108,42 @@ export default function Studio() {
   const [animalTilt, setAnimalTilt] = useState(0);
   const dragRef = useRef<{ x: number; y: number } | null>(null);
   const giroObjetivo = useRef({ urna: 24, figura: 0, inclinacion: 0 });
+  const giroActual = useRef({ urna: 24, figura: 0, inclinacion: 0 });
   const giroRaf = useRef(0);
+  const fijarGiro = (v: { urna: number; figura: number; inclinacion: number }) => {
+    giroObjetivo.current = { ...v };
+    giroActual.current = { ...v };
+    cancelAnimationFrame(giroRaf.current);
+    setAngle(v.urna);
+    setAnimalAngle(v.figura);
+    setAnimalTilt(v.inclinacion);
+  };
   const suavizarGiro = () => {
     cancelAnimationFrame(giroRaf.current);
-    let ultimo = performance.now();
+    const desde = { ...giroActual.current };
+    const hasta = { ...giroObjetivo.current };
+    const mayor = Math.max(
+      Math.abs(hasta.urna - desde.urna),
+      Math.abs(hasta.figura - desde.figura),
+      Math.abs(hasta.inclinacion - desde.inclinacion),
+    );
+    const duracion = Math.min(550, Math.max(160, mayor * 12));
+    const inicio = performance.now();
     const pasoSuave = (ahora: number) => {
-      const dt = Math.min(0.05, (ahora - ultimo) / 1000);
-      ultimo = ahora;
-      const k = 1 - Math.exp(-14 * dt); // independiente de FPS
-      let seguir = false;
-      setAngle((a) => {
-        const d = giroObjetivo.current.urna - a;
-        if (Math.abs(d) > 0.05) seguir = true;
-        return a + d * k;
-      });
-      setAnimalAngle((a) => {
-        const d = giroObjetivo.current.figura - a;
-        if (Math.abs(d) > 0.05) seguir = true;
-        return a + d * k;
-      });
-      setAnimalTilt((t) => {
-        const d = giroObjetivo.current.inclinacion - t;
-        if (Math.abs(d) > 0.05) seguir = true;
-        return t + d * k;
-      });
-      if (seguir) giroRaf.current = requestAnimationFrame(pasoSuave);
+      const progreso = Math.min(1, (ahora - inicio) / duracion);
+      const suave = 1 - Math.pow(1 - progreso, 3);
+      (Object.keys(giroActual.current) as Array<keyof typeof giroActual.current>).forEach(
+        (clave) => {
+          giroActual.current[clave] =
+            progreso >= 1
+              ? hasta[clave]
+              : desde[clave] + (hasta[clave] - desde[clave]) * suave;
+        },
+      );
+      setAngle(giroActual.current.urna);
+      setAnimalAngle(giroActual.current.figura);
+      setAnimalTilt(giroActual.current.inclinacion);
+      if (progreso < 1) giroRaf.current = requestAnimationFrame(pasoSuave);
     };
     giroRaf.current = requestAnimationFrame(pasoSuave);
   };
@@ -2261,10 +2306,7 @@ export default function Studio() {
     setName("Luna");
     setDates("2018 – 2026");
     setDedication("");
-    setAngle(24);
-    setAnimalAngle(0);
-    setAnimalTilt(0);
-    giroObjetivo.current = { urna: 24, figura: 0, inclinacion: 0 };
+    fijarGiro({ urna: 24, figura: 0, inclinacion: 0 });
     setMoonFlipped(false);
     setPawZone("tapa");
     setPawDX(0);
@@ -2464,23 +2506,13 @@ export default function Studio() {
                 <button className="btn" onClick={() => irAPaso(2)}>
                   Cambiar animal
                 </button>
-                <button
-                  className={"btn " + (pose === "sentado" ? "active" : "")}
-                  onClick={() => setPose("sentado")}
-                >
-                  Sentado
-                </button>
-                <button
-                  className={"btn " + (pose === "acostado" ? "active" : "")}
-                  onClick={() => setPose("acostado")}
-                >
-                  Acostado
-                </button>
               </>
             )}
           </div>
           <div
             className="scene"
+            data-pose={pose}
+            data-angle={angle}
             ref={wrap}
             onPointerDown={(e) => {
               if (dragMode !== "camara") {
@@ -2598,6 +2630,31 @@ export default function Studio() {
                   : "Arrastra para mover la cámara"}{" "}
               · usa + / − para zoom
             </div>
+            {paso === 3 && animalElegido && (
+              <div
+                className="posebar"
+                role="group"
+                aria-label="Pose de la figura"
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  aria-pressed={pose === "sentado"}
+                  className={"btn " + (pose === "sentado" ? "active" : "")}
+                  onClick={() => setPose("sentado")}
+                >
+                  Sentado
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={pose === "acostado"}
+                  className={"btn " + (pose === "acostado" ? "active" : "")}
+                  onClick={() => setPose("acostado")}
+                >
+                  Acostado
+                </button>
+              </div>
+            )}
             <div className="turn">
               <button onClick={() => { giroObjetivo.current.urna -= 45; suavizarGiro(); }}>
                 <RotateCcw size={14} /> −45°
@@ -2662,8 +2719,10 @@ export default function Studio() {
                   aria-label={"Base: " + label}
                   onClick={() => {
                     setBase(id);
-                    setAngle(id === "luna" ? 24 : 0);
-                    giroObjetivo.current.urna = id === "luna" ? 24 : 0;
+                    fijarGiro({
+                      ...giroActual.current,
+                      urna: id === "luna" ? 24 : 0,
+                    });
                     irAPaso(2);
                     if (id === "corazon-talavera-pewter") setFinish(6);
                   }}
@@ -3029,14 +3088,14 @@ export default function Studio() {
               <small>Urna, figura y luna</small>
             </div>
             <div className="field">
-              <label>Giro de la urna · {((angle % 360) + 360) % 360}°</label>
+              <label>Giro de la urna · {Math.round(((angle % 360) + 360) % 360)}°</label>
               <input
                 type="range"
                 min={0}
                 max={360}
                 step={1}
-                value={((angle % 360) + 360) % 360}
-                onChange={(e) => { const v = Number(e.target.value); giroObjetivo.current.urna = v; setAngle(v); }}
+                value={Math.round(((angle % 360) + 360) % 360)}
+                onChange={(e) => { const v = Number(e.target.value); fijarGiro({ ...giroActual.current, urna: v }); }}
                 aria-label="Giro de la urna en grados"
               />
             </div>
@@ -3123,15 +3182,15 @@ export default function Studio() {
             </div>
             <div className="field">
               <label>
-                Giro de la figura · {((animalAngle % 360) + 360) % 360}°
+                Giro de la figura · {Math.round(((animalAngle % 360) + 360) % 360)}°
               </label>
               <input
                 type="range"
                 min={0}
                 max={360}
                 step={1}
-                value={((animalAngle % 360) + 360) % 360}
-                onChange={(e) => { const v = Number(e.target.value); giroObjetivo.current.figura = v; setAnimalAngle(v); }}
+                value={Math.round(((animalAngle % 360) + 360) % 360)}
+                onChange={(e) => { const v = Number(e.target.value); fijarGiro({ ...giroActual.current, figura: v }); }}
                 aria-label="Giro de la figura en grados"
               />
             </div>

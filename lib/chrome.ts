@@ -23,14 +23,14 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 export const MIRROR_CHROME = {
   id: "mirror",
   label: "Cromado espejo extra",
-  color: "#ccd4dc",
+  color: "#aeb9c4",
   metalness: 1.0,
-  roughness: 0.08,
+  roughness: 0.13,
   clearcoat: 1,
   clearcoatRoughness: 0.05,
   /** Cuánto refleja el entorno: 1.8 en la urna, 2.1 en la tapa (más clara). */
-  envMapIntensity: 1.15,
-  envMapIntensityLid: 1.35,
+  envMapIntensity: 0.92,
+  envMapIntensityLid: 1.08,
 } as const;
 
 /** Intensidad de reflejo del entorno según el acabado de la pieza. */
@@ -59,15 +59,15 @@ type PanelSpec = {
 
 const PANELS: PanelSpec[] = [
   // Tira cálida vertical a la izquierda: línea de brillo ámbar en el cromo.
-  { pos: [-7, 3, 3], size: [2.2, 8], color: [7, 4.8, 2.4] },
+  { pos: [-7, 3, 3], size: [2.2, 8], color: [3.4, 2.3, 1.15] },
   // Tira fría vertical a la derecha: línea de brillo azul en el cromo.
-  { pos: [7, 3, 1], size: [1.4, 9], color: [2.2, 4.5, 7] },
+  { pos: [7, 3, 1], size: [1.4, 9], color: [1.1, 2.2, 3.4] },
   // Tira cálida trasera: recorte que separa la urna del fondo oscuro.
-  { pos: [0, 3, -7], size: [5, 2], color: [5, 3, 1.2] },
+  { pos: [0, 3, -7], size: [5, 2], color: [2.4, 1.45, 0.6] },
   // Tira fría baja delante: brillo frío en la parte baja de la pieza.
-  { pos: [-3, 1.5, 7], size: [3, 1.5], color: [1.5, 3, 5] },
+  { pos: [-3, 1.5, 7], size: [3, 1.5], color: [0.75, 1.5, 2.5] },
   // Caja de luz superior: brillo blanco grande en la tapa.
-  { pos: [0, 7, 0], size: [7, 3], color: [5, 5, 5], top: true },
+  { pos: [0, 7, 0], size: [7, 3], color: [2.4, 2.4, 2.4], top: true },
 ];
 
 function addPanel(scene: THREE.Scene, spec: PanelSpec): THREE.Mesh {

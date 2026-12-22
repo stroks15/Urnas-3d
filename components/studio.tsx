@@ -139,8 +139,8 @@ const furColors = [
   ["atigrado", "Atigrado", "#7a5c3e"],
 ] as const;
 const finishes = [
-  ["mirror", "Cromado espejo extra", "#f4f6f8", 1, 0.05],
-  ["chrome", "Cromado", "#e8edf2", 0.97, 0.06],
+  ["mirror", "Cromado espejo extra", "#aeb9c4", 1, 0.13],
+  ["chrome", "Cromado", "#98a4b0", 0.97, 0.16],
   ["ceramic", "Azul cerámico", "#174e91", 0.18, 0.15],
   ["titanium", "Titanio seda", "#7a828e", 0.35, 0.38],
   ["bronze", "Bronce rosado", "#c89b7b", 0.88, 0.24],
@@ -238,11 +238,12 @@ function Urn({
   }, [color, metal, rough, textures, finishId]);
   const lidMat = useMemo(() => {
     const m = mat.clone();
+    if (finishId === "mirror") m.color.multiplyScalar(0.82);
     m.clearcoat = 1;
-    m.clearcoatRoughness = finishId === "mirror" ? 0.05 : 0.12;
+    m.clearcoatRoughness = finishId === "mirror" ? 0.12 : 0.12;
     m.envMapIntensity = chromeEnvIntensityLid(finishId, metal);
     if (m.roughness)
-      m.roughness = Math.max(finishId === "mirror" ? 0.04 : 0.08, rough * 0.8);
+      m.roughness = Math.max(finishId === "mirror" ? 0.12 : 0.08, rough * 0.9);
     return m;
   }, [mat, metal, rough, finishId]);
   useEffect(
@@ -986,11 +987,12 @@ function Urn({
         <group
           position={[
             spots.figure[0],
-            spots.figure[1] + (animalGlb ? 0.01 : 0.18),
+            spots.figure[1] + (animalGlb ? (pose === "acostado" ? -0.34 : 0.01) : 0.18),
             spots.figure[2],
           ]}
           rotation={[
-            (animalTilt * Math.PI) / 180,
+            (animalTilt * Math.PI) / 180 +
+              (pose === "acostado" && animalGlb ? -1.15 : 0),
             (animalAngle * Math.PI) / 180,
             0,
           ]}
@@ -1969,24 +1971,24 @@ function Scene(
         preserveDrawingBuffer: false,
         antialias: true,
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.0,
+        toneMappingExposure: 0.9,
       }}
     >
       <color attach="background" args={["#141b26"]} />
       <ambientLight intensity={0.25} />
       <directionalLight
         position={[4, 6, 5]}
-        intensity={1.9}
+        intensity={1.15}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0002}
         shadow-normalBias={0.02}
       />
-      <directionalLight position={[-4, 3, 2]} intensity={0.8} />
-      <directionalLight position={[0, 4, -5]} intensity={0.7} />
+      <directionalLight position={[-4, 3, 2]} intensity={0.45} />
+      <directionalLight position={[0, 4, -5]} intensity={0.4} />
       <directionalLight
         position={[-5, 4, -5]}
-        intensity={1.4}
+        intensity={0.85}
         color="#ffb46b"
       />
       <directionalLight position={[5, 3, -5]} intensity={1.4} color="#7fc4ff" />
@@ -2071,6 +2073,49 @@ export default function Studio() {
   const [dragMode, setDragMode] = useState("urna");
   const [animalTilt, setAnimalTilt] = useState(0);
   const dragRef = useRef<{ x: number; y: number } | null>(null);
+  const giroObjetivo = useRef({ urna: 24, figura: 0, inclinacion: 0 });
+  const giroRaf = useRef(0);
+  const suavizarGiro = () => {
+    cancelAnimationFrame(giroRaf.current);
+    let ultimo = performance.now();
+    const pasoSuave = (ahora: number) => {
+      const dt = Math.min(0.05, (ahora - ultimo) / 1000);
+      ultimo = ahora;
+      const k = 1 - Math.exp(-14 * dt); // independiente de FPS
+      let seguir = false;
+      setAngle((a) => {
+        const d = giroObjetivo.current.urna - a;
+        if (Math.abs(d) > 0.05) seguir = true;
+        return a + d * k;
+      });
+      setAnimalAngle((a) => {
+        const d = giroObjetivo.current.figura - a;
+        if (Math.abs(d) > 0.05) seguir = true;
+        return a + d * k;
+      });
+      setAnimalTilt((t) => {
+        const d = giroObjetivo.current.inclinacion - t;
+        if (Math.abs(d) > 0.05) seguir = true;
+        return t + d * k;
+      });
+      if (seguir) giroRaf.current = requestAnimationFrame(pasoSuave);
+    };
+    giroRaf.current = requestAnimationFrame(pasoSuave);
+  };
+  useEffect(() => () => cancelAnimationFrame(giroRaf.current), []);
+  // Atrás del teléfono: pila de pasos 1→2→3.
+  useEffect(() => {
+    const alVolver = (e: PopStateEvent) => {
+      const p = (e.state as { paso?: number } | null)?.paso;
+      if (p === 1 || p === 2 || p === 3) setPaso(p);
+    };
+    window.addEventListener("popstate", alVolver);
+    return () => window.removeEventListener("popstate", alVolver);
+  }, []);
+  const irAPaso = (p: number) => {
+    if (p !== paso) window.history.pushState({ paso: p }, "");
+    setPaso(p);
+  };
   const [shotN, setShotN] = useState(0);
   const [warnings, setWarnings] = useState<RevisorWarning[]>([]);
   const applyShot = (p: Partial<Shot>) => {
@@ -2219,6 +2264,7 @@ export default function Studio() {
     setAngle(24);
     setAnimalAngle(0);
     setAnimalTilt(0);
+    giroObjetivo.current = { urna: 24, figura: 0, inclinacion: 0 };
     setMoonFlipped(false);
     setPawZone("tapa");
     setPawDX(0);
@@ -2409,14 +2455,28 @@ export default function Studio() {
             <span className={paso === 2 ? "activo" : ""}>2 · Escoger animal</span>
             <span className={paso === 3 ? "activo" : ""}>3 · Personalizar</span>
             {paso > 1 && (
-              <button className="btn" onClick={() => setPaso(1)}>
+              <button className="btn" onClick={() => irAPaso(1)}>
                 ← Volver a urnas
               </button>
             )}
             {paso === 3 && (
-              <button className="btn" onClick={() => setPaso(2)}>
-                Cambiar animal
-              </button>
+              <>
+                <button className="btn" onClick={() => irAPaso(2)}>
+                  Cambiar animal
+                </button>
+                <button
+                  className={"btn " + (pose === "sentado" ? "active" : "")}
+                  onClick={() => setPose("sentado")}
+                >
+                  Sentado
+                </button>
+                <button
+                  className={"btn " + (pose === "acostado" ? "active" : "")}
+                  onClick={() => setPose("acostado")}
+                >
+                  Acostado
+                </button>
+              </>
             )}
           </div>
           <div
@@ -2434,13 +2494,15 @@ export default function Studio() {
               const dx = e.clientX - d.x,
                 dy = e.clientY - d.y;
               dragRef.current = { x: e.clientX, y: e.clientY };
-              if (dragMode === "urna") setAngle((a) => a + dx * 0.45);
+              if (dragMode === "urna") giroObjetivo.current.urna += dx * 0.45;
               else {
-                setAnimalAngle((a) => a + dx * 0.45);
-                setAnimalTilt((t) =>
-                  Math.max(-25, Math.min(25, t + dy * 0.18)),
+                giroObjetivo.current.figura += dx * 0.45;
+                giroObjetivo.current.inclinacion = Math.max(
+                  -25,
+                  Math.min(25, giroObjetivo.current.inclinacion + dy * 0.18),
                 );
               }
+              suavizarGiro();
             }}
             onPointerUp={() => {
               dragRef.current = null;
@@ -2488,7 +2550,7 @@ export default function Studio() {
                 figureChrome ? MIRROR_CHROME.color : furColors[fur][2]
               }
               animalMetal={figureChrome ? 1 : 0}
-              animalRough={figureChrome ? 0.05 : 0.9}
+              animalRough={figureChrome ? MIRROR_CHROME.roughness : 0.9}
               animalChrome={figureChrome}
               animalAngle={animalAngle}
               animalTilt={animalTilt}
@@ -2537,10 +2599,10 @@ export default function Studio() {
               · usa + / − para zoom
             </div>
             <div className="turn">
-              <button onClick={() => setAngle((a) => a - 45)}>
+              <button onClick={() => { giroObjetivo.current.urna -= 45; suavizarGiro(); }}>
                 <RotateCcw size={14} /> −45°
               </button>
-              <button onClick={() => setAngle((a) => a + 45)}>
+              <button onClick={() => { giroObjetivo.current.urna += 45; suavizarGiro(); }}>
                 <RotateCw size={14} /> +45°
               </button>
               <button
@@ -2601,7 +2663,8 @@ export default function Studio() {
                   onClick={() => {
                     setBase(id);
                     setAngle(id === "luna" ? 24 : 0);
-                    setPaso(2);
+                    giroObjetivo.current.urna = id === "luna" ? 24 : 0;
+                    irAPaso(2);
                     if (id === "corazon-talavera-pewter") setFinish(6);
                   }}
                 >
@@ -2627,7 +2690,7 @@ export default function Studio() {
                   onClick={() => {
                     setAnimal(i);
                     setAnimalElegido(true);
-                    setPaso(3);
+                    irAPaso(3);
                   }}
                 >
                   <span className="animal" aria-hidden="true">
@@ -2741,7 +2804,7 @@ export default function Studio() {
                 </button>
               </div>
               <small className="note">
-                Acostado: la figura se recuesta sobre la urna.
+                Acostado: la figura se recuesta sobre la urna; en modelos 3D reales es una inclinación del modelo sentado, no una escultura acostada nueva.
               </small>
             </div>
           </section>
@@ -2973,7 +3036,7 @@ export default function Studio() {
                 max={360}
                 step={1}
                 value={((angle % 360) + 360) % 360}
-                onChange={(e) => setAngle(Number(e.target.value))}
+                onChange={(e) => { const v = Number(e.target.value); giroObjetivo.current.urna = v; setAngle(v); }}
                 aria-label="Giro de la urna en grados"
               />
             </div>
@@ -2989,13 +3052,13 @@ export default function Studio() {
                   className="btn"
                   onClick={() => {
                     if (id === "frontal") {
-                      setAngle(0);
+                      giroObjetivo.current.urna = 0; suavizarGiro();
                       applyShot({ angle: "frente", type: "entero" });
                     } else if (id === "lateral") {
-                      setAngle(90);
+                      giroObjetivo.current.urna = 90; suavizarGiro();
                       applyShot({ angle: "derecha", type: "entero" });
                     } else if (id === "trasera") {
-                      setAngle(180);
+                      giroObjetivo.current.urna = 180; suavizarGiro();
                       applyShot({ angle: "espalda", type: "entero" });
                     } else applyShot({ type: "superior" });
                     setCameraView((v) => ({ name: id, n: v.n + 1 }));
@@ -3068,20 +3131,20 @@ export default function Studio() {
                 max={360}
                 step={1}
                 value={((animalAngle % 360) + 360) % 360}
-                onChange={(e) => setAnimalAngle(Number(e.target.value))}
+                onChange={(e) => { const v = Number(e.target.value); giroObjetivo.current.figura = v; setAnimalAngle(v); }}
                 aria-label="Giro de la figura en grados"
               />
             </div>
             <div className="seg">
               <button
                 className="btn"
-                onClick={() => setAnimalAngle((a) => a - 45)}
+                onClick={() => { giroObjetivo.current.figura -= 45; suavizarGiro(); }}
               >
                 Figura −45°
               </button>
               <button
                 className="btn"
-                onClick={() => setAnimalAngle((a) => a + 45)}
+                onClick={() => { giroObjetivo.current.figura += 45; suavizarGiro(); }}
               >
                 Figura +45°
               </button>
@@ -3171,7 +3234,7 @@ export default function Studio() {
         </aside>
       </div>
       <div className="mobilebar">
-        <button className="btn" onClick={() => setAngle((a) => a - 45)}>
+        <button className="btn" onClick={() => { giroObjetivo.current.urna -= 45; suavizarGiro(); }}>
           <RotateCcw size={17} />
         </button>
         <button className="primary" onClick={png}>

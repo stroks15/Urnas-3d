@@ -72,3 +72,8 @@
  .scene{height:52dvh;min-height:340px}
  .panel>.section{order:5!important}
 }
+
+/* Skills gamedev: safe areas y objetivos táctiles >=48px. */
+.bar{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+.pasos .btn,.dragmode .btn{min-height:48px}
+@media(max-width:850px){.preview{padding-top:env(safe-area-inset-top)}.hint{left:max(16px,env(safe-area-inset-left))}.turn{right:max(12px,env(safe-area-inset-right))}}

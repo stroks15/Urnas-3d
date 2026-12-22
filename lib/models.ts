@@ -31,7 +31,7 @@ export type GlbModelEntry = {
 const FORGE = "three.ws Forge (cuenta gratuita)";
 
 export const URN_GLB_MODELS: Record<string, GlbModelEntry> = {
-  luna: { path: "/models/urnas/luna.glb", source: "Hyper3D Rodin (créditos gratuitos)", attribution: null, caveat: "Media luna limpia de Rodin; proporción escalada en la app. Fallback procedural por foto si falta el GLB." },
+  luna: { path: null, source: null, attribution: null, caveat: "Foto de Edgar 11053_1_8oj1.jpg: contenedor acostado con tapa plana; el GLB Rodin acostado se lee como gota, por eso manda la Luna procedural por foto. El archivo luna.glb queda guardado sin usar." },
   clasica: { path: "/models/urnas/clasica.glb", source: FORGE, attribution: null, caveat: null },
   corazon: {
     path: "/models/urnas/corazon.glb",
@@ -70,7 +70,7 @@ export function glbPathForAnimal(animal: string): string | null {
   return ANIMAL_GLB_MODELS[animal]?.path ?? null;
 }
 
-/** Modelos GLB reales registrados: 5 urnas limpias + 6 animales separados. */
+/** Modelos GLB reales registrados: 4 urnas GLB limpias + Luna procedural por foto + 6 animales separados. */
 export const REGISTERED_GLB_COUNT =
   Object.values(URN_GLB_MODELS).filter((m) => m.path).length +
   Object.values(ANIMAL_GLB_MODELS).filter((m) => m.path).length;

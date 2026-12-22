@@ -45,3 +45,68 @@
   .brand{font-size:12px;letter-spacing:.14em}
 }
 @media(max-width:850px){.panel>*{order:4}.panel>.section:nth-child(2){order:2}.panel>.section:nth-child(1){order:3}.brand{white-space:nowrap;font-size:11px}}
+
+/* Ronda 3: orden 01 diseño y luego 02 especie en móvil, sin texto fantasma tras chips, scroll no atrapado. */
+.hint{background:#0c131dd9;padding:4px 8px;border-radius:999px}
+.dragmode .btn{background:#141d28}
+.scene canvas{touch-action:pan-y}
+@media(max-width:850px){
+  .panel>.section:nth-child(1){order:2}
+  .panel>.section:nth-child(2){order:3}
+}
+
+/* Flujo por pasos Edgar: 1 urna limpia protagonista, 2 animal, 3 personalizar. */
+.pasos{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid #28313d;font-size:11px;color:#8fa0b3}
+.pasos .activo{color:#00e5ff;font-weight:800}
+.pasos .btn{padding:6px 10px;font-size:11px}
+@media(min-width:851px){
+ .layout.paso{grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"preview panel"}
+ .layout.paso .panel{display:block;grid-area:panel;overflow:auto;max-height:calc(100dvh - 60px)}
+ .layout.paso .panel>.section{position:static;max-height:none}
+ .layout.paso .scene{min-height:62dvh}
+}
+.layout.paso-1 .panel>.section:not(:nth-child(1)),.layout.paso-2 .panel>.section:not(:nth-child(2)),.layout.paso-3 .panel>.section:nth-child(-n+2){display:none}
+.layout.paso-1 .panel>*:nth-child(n+7),.layout.paso-2 .panel>*:nth-child(n+7){display:none}
+@media(max-width:850px){
+ .preview{position:sticky;top:0;z-index:3;background:#0b0e14}
+ .scene{height:52dvh;min-height:340px}
+ .panel>.section{order:5!important}
+}
+
+/* Skills gamedev: safe areas y objetivos táctiles >=48px. */
+.bar{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+.pasos .btn,.dragmode .btn{min-height:48px}
+@media(max-width:850px){.preview{padding-top:env(safe-area-inset-top)}.hint{left:max(16px,env(safe-area-inset-left))}.turn{right:max(12px,env(safe-area-inset-right))}}
+
+/* Pose accesible sobre la vista previa, nunca bajo la barra móvil Guardar PNG. */
+.posebar{position:absolute;left:12px;bottom:58px;z-index:6;display:flex;gap:6px}
+.posebar .btn{min-height:48px;padding:10px 14px;background:#141d28f2;box-shadow:0 4px 16px #0008}
+.posebar .btn.active{border-color:#00e5ff;box-shadow:0 0 0 1px #00e5ff66;color:#fff}
+@media(max-width:850px){
+ .panel>.section{scroll-margin-bottom:104px}
+ .layout.paso-2 .panel>.section:nth-child(2),
+ .layout.paso-3 .panel>.section:nth-child(6){padding-bottom:118px}
+ .posebar{left:max(12px,env(safe-area-inset-left));bottom:62px}
+ .hint{display:none}
+}
+
+/* PR6 corrección: pasos tocables, pose en una fila activa, textos sin truncar. */
+.paso-btn{min-height:48px;padding:8px 10px;border:1px solid #344150;border-radius:9px;background:#141d28;color:#b8c6d4;font-size:11px;white-space:nowrap}
+.paso-btn.activo{border-color:#00e5ff;color:#00e5ff;font-weight:800;box-shadow:0 0 0 1px #00e5ff66}
+.paso-btn:disabled{opacity:.45;cursor:not-allowed}
+.paso-ayuda{font-size:11px;color:#7ee0b2;white-space:nowrap}
+.posebar{flex-wrap:nowrap;max-width:calc(100% - 24px)}
+.posebar .btn{white-space:nowrap}
+.posebar .btn.active{background:#063845;border-color:#00e5ff;color:#fff;font-weight:800;box-shadow:0 0 0 2px #00e5ff88}
+.hint{max-width:min(46%,340px);white-space:normal;line-height:1.35;background:#0c131dcc;border-radius:8px;padding:5px 8px;z-index:2}
+.turn{z-index:5}
+@media(max-width:850px){
+ .hint{display:block;bottom:118px;font-size:10px;max-width:52%}
+ .pasos{gap:6px;padding:8px 10px}
+ .paso-ayuda{flex-basis:100%}
+}
+@media(max-width:850px){.panel>.section{scroll-margin-top:calc(52dvh + 150px)}}
+
+/* PR6: taps sin retardo ni captura de la escena. */
+.paso-btn,.turn button,.dragmode .btn,.posebar .btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.turn{pointer-events:auto}

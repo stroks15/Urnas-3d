@@ -32,10 +32,12 @@ type GlbModelProps = {
   rotationZ?: number;
   /** Estiramiento vertical extra (p. ej. el huesito de Forge es muy delgado). */
   scaleY?: number;
+  /** Escala en profundidad (Luna acostada: acorta el fondo sin deformar el frente). */
+  scaleZ?: number;
   onReady?: () => void;
 };
 
-function GlbModel({ path, material, targetHeight, targetWidth, bottomY = 0, rotationY = 0, rotationX = 0, rotationZ = 0, scaleY = 1, onReady }: GlbModelProps) {
+function GlbModel({ path, material, targetHeight, targetWidth, bottomY = 0, rotationY = 0, rotationX = 0, rotationZ = 0, scaleY = 1, scaleZ = 1, onReady }: GlbModelProps) {
   const gltf = useGLTF(path, false, true);
   const readyFor = useRef<string | null>(null);
 
@@ -60,11 +62,11 @@ function GlbModel({ path, material, targetHeight, targetWidth, bottomY = 0, rota
     const group = new THREE.Group();
     clone.position.set(-center.x, -box.min.y, -center.z);
     group.add(clone);
-    group.scale.set(scale, scale * scaleY, scale);
+    group.scale.set(scale, scale * scaleY, scale * scaleZ);
     group.rotation.y = rotationY;
     group.position.y = bottomY;
     return group;
-  }, [gltf, material, targetHeight, targetWidth, bottomY, rotationY, rotationX, rotationZ, scaleY]);
+  }, [gltf, material, targetHeight, targetWidth, bottomY, rotationY, rotationX, rotationZ, scaleY, scaleZ]);
 
   useEffect(() => {
     if (readyFor.current !== path) {

@@ -89,3 +89,20 @@
  .posebar{left:max(12px,env(safe-area-inset-left));bottom:62px}
  .hint{display:none}
 }
+
+/* PR6 corrección: pasos tocables, pose en una fila activa, textos sin truncar. */
+.paso-btn{min-height:48px;padding:8px 10px;border:1px solid #344150;border-radius:9px;background:#141d28;color:#b8c6d4;font-size:11px;white-space:nowrap}
+.paso-btn.activo{border-color:#00e5ff;color:#00e5ff;font-weight:800;box-shadow:0 0 0 1px #00e5ff66}
+.paso-btn:disabled{opacity:.45;cursor:not-allowed}
+.paso-ayuda{font-size:11px;color:#7ee0b2;white-space:nowrap}
+.posebar{flex-wrap:nowrap;max-width:calc(100% - 24px)}
+.posebar .btn{white-space:nowrap}
+.posebar .btn.active{background:#063845;border-color:#00e5ff;color:#fff;font-weight:800;box-shadow:0 0 0 2px #00e5ff88}
+.hint{max-width:min(46%,340px);white-space:normal;line-height:1.35;background:#0c131dcc;border-radius:8px;padding:5px 8px;z-index:2}
+.turn{z-index:5}
+@media(max-width:850px){
+ .hint{display:block;bottom:118px;font-size:10px;max-width:52%}
+ .pasos{gap:6px;padding:8px 10px}
+ .paso-ayuda{flex-basis:100%}
+}
+@media(max-width:850px){.panel>.section{scroll-margin-top:calc(52dvh + 150px)}}

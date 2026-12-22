@@ -2110,16 +2110,19 @@ export default function Studio() {
   const giroObjetivo = useRef({ urna: 24, figura: 0, inclinacion: 0 });
   const giroActual = useRef({ urna: 24, figura: 0, inclinacion: 0 });
   const giroRaf = useRef(0);
+  const giroTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fijarGiro = (v: { urna: number; figura: number; inclinacion: number }) => {
     giroObjetivo.current = { ...v };
     giroActual.current = { ...v };
     cancelAnimationFrame(giroRaf.current);
+    if (giroTimer.current) clearTimeout(giroTimer.current);
     setAngle(v.urna);
     setAnimalAngle(v.figura);
     setAnimalTilt(v.inclinacion);
   };
   const suavizarGiro = () => {
     cancelAnimationFrame(giroRaf.current);
+    if (giroTimer.current) clearTimeout(giroTimer.current);
     const desde = { ...giroActual.current };
     const hasta = { ...giroObjetivo.current };
     const mayor = Math.max(
@@ -2127,27 +2130,47 @@ export default function Studio() {
       Math.abs(hasta.figura - desde.figura),
       Math.abs(hasta.inclinacion - desde.inclinacion),
     );
-    const duracion = Math.min(550, Math.max(160, mayor * 12));
+    const duracion = Math.min(450, Math.max(160, mayor * 8));
     const inicio = performance.now();
+    let terminado = false;
+    const aplicar = (v: typeof hasta) => {
+      giroActual.current = { ...v };
+      setAngle(Math.round(v.urna * 100) / 100);
+      setAnimalAngle(Math.round(v.figura * 100) / 100);
+      setAnimalTilt(Math.round(v.inclinacion * 100) / 100);
+    };
+    const terminar = () => {
+      if (terminado) return;
+      terminado = true;
+      cancelAnimationFrame(giroRaf.current);
+      aplicar(hasta); // llegada exacta aunque rAF se pause en móvil
+    };
     const pasoSuave = (ahora: number) => {
       const progreso = Math.min(1, (ahora - inicio) / duracion);
       const suave = 1 - Math.pow(1 - progreso, 3);
-      (Object.keys(giroActual.current) as Array<keyof typeof giroActual.current>).forEach(
-        (clave) => {
-          giroActual.current[clave] =
-            progreso >= 1
-              ? hasta[clave]
-              : desde[clave] + (hasta[clave] - desde[clave]) * suave;
-        },
-      );
-      setAngle(giroActual.current.urna);
-      setAnimalAngle(giroActual.current.figura);
-      setAnimalTilt(giroActual.current.inclinacion);
+      aplicar({
+        urna: desde.urna + (hasta.urna - desde.urna) * suave,
+        figura: desde.figura + (hasta.figura - desde.figura) * suave,
+        inclinacion:
+          desde.inclinacion + (hasta.inclinacion - desde.inclinacion) * suave,
+      });
       if (progreso < 1) giroRaf.current = requestAnimationFrame(pasoSuave);
+      else terminar();
     };
     giroRaf.current = requestAnimationFrame(pasoSuave);
+    giroTimer.current = setTimeout(terminar, duracion + 80);
   };
-  useEffect(() => () => cancelAnimationFrame(giroRaf.current), []);
+  // Giro por modo con objetivo entero exacto: +45 siempre suma 45.
+  const girar = (clave: "urna" | "figura", delta: number) => {
+    const base = Math.round(giroObjetivo.current[clave]);
+    giroObjetivo.current[clave] = ((base + delta) % 360 + 360) % 360;
+    // Si el tween cruza 360, partir del equivalente para no girar al revés.
+    if (Math.abs(giroObjetivo.current[clave] - giroActual.current[clave]) > 180) {
+      giroActual.current[clave] += giroObjetivo.current[clave] > giroActual.current[clave] ? -360 : 360;
+    }
+    suavizarGiro();
+  };
+  useEffect(() => () => { cancelAnimationFrame(giroRaf.current); if (giroTimer.current) clearTimeout(giroTimer.current); }, []);
   // Atrás del teléfono: pila de pasos 1→2→3.
   useEffect(() => {
     const alVolver = (e: PopStateEvent) => {
@@ -2493,9 +2516,10 @@ export default function Studio() {
             <span>360° · táctil</span>
           </div>
           <div className="pasos" aria-label="Pasos del diseño">
-            <span className={paso === 1 ? "activo" : ""}>1 · Escoger urna</span>
-            <span className={paso === 2 ? "activo" : ""}>2 · Escoger animal</span>
-            <span className={paso === 3 ? "activo" : ""}>3 · Personalizar</span>
+            <button type="button" className={"paso-btn " + (paso === 1 ? "activo" : "")} aria-current={paso === 1 ? "step" : undefined} onClick={() => irAPaso(1)}>1 · Escoger urna</button>
+            <button type="button" className={"paso-btn " + (paso === 2 ? "activo" : "")} aria-current={paso === 2 ? "step" : undefined} onClick={() => irAPaso(2)}>2 · Escoger animal</button>
+            <button type="button" className={"paso-btn " + (paso === 3 ? "activo" : "")} aria-current={paso === 3 ? "step" : undefined} disabled={!animalElegido} title={animalElegido ? "Personalizar" : "Primero escoge un animal"} onClick={() => irAPaso(3)}>3 · Personalizar</button>
+            <span className="paso-ayuda">{paso === 1 ? "Toca una urna para avanzar →" : paso === 2 ? "Toca un animal para avanzar →" : "Ajusta huella, grabado y giro"}</span>
             {paso > 1 && (
               <button className="btn" onClick={() => irAPaso(1)}>
                 ← Volver a urnas
@@ -2512,7 +2536,7 @@ export default function Studio() {
           <div
             className="scene"
             data-pose={pose}
-            data-angle={angle}
+            data-angle={Math.round(angle)} data-figura-angle={Math.round(animalAngle)}
             ref={wrap}
             onPointerDown={(e) => {
               if (dragMode !== "camara") {
@@ -2619,7 +2643,7 @@ export default function Studio() {
                 Urna Luna ·{" "}
                 {moonFlipped
                   ? "Arco (convexa hacia arriba, cuernos hacia abajo)"
-                  : "Cuenco (cóncava hacia arriba)"}
+                  : "acostada · tapa plana, como tu foto"}
               </div>
             )}
             <div className="hint">
@@ -2643,7 +2667,7 @@ export default function Studio() {
                   className={"btn " + (pose === "sentado" ? "active" : "")}
                   onClick={() => setPose("sentado")}
                 >
-                  Sentado
+                  {pose === "sentado" ? "✓ " : ""}Sentado
                 </button>
                 <button
                   type="button"
@@ -2651,15 +2675,21 @@ export default function Studio() {
                   className={"btn " + (pose === "acostado" ? "active" : "")}
                   onClick={() => setPose("acostado")}
                 >
-                  Acostado
+                  {pose === "acostado" ? "✓ " : ""}Acostado
                 </button>
               </div>
             )}
-            <div className="turn">
-              <button onClick={() => { giroObjetivo.current.urna -= 45; suavizarGiro(); }}>
+            <div className="turn" onPointerDown={(e) => e.stopPropagation()}>
+              <button
+                aria-label={dragMode === "figura" ? "Girar figura −45 grados" : "Girar urna −45 grados"}
+                onClick={() => girar(dragMode === "figura" ? "figura" : "urna", -45)}
+              >
                 <RotateCcw size={14} /> −45°
               </button>
-              <button onClick={() => { giroObjetivo.current.urna += 45; suavizarGiro(); }}>
+              <button
+                aria-label={dragMode === "figura" ? "Girar figura +45 grados" : "Girar urna +45 grados"}
+                onClick={() => girar(dragMode === "figura" ? "figura" : "urna", 45)}
+              >
                 <RotateCw size={14} /> +45°
               </button>
               <button
@@ -3095,7 +3125,7 @@ export default function Studio() {
                 max={360}
                 step={1}
                 value={Math.round(((angle % 360) + 360) % 360)}
-                onChange={(e) => { const v = Number(e.target.value); fijarGiro({ ...giroActual.current, urna: v }); }}
+                onChange={(e) => { const v = Number(e.target.value); fijarGiro({ ...giroObjetivo.current, urna: v }); }}
                 aria-label="Giro de la urna en grados"
               />
             </div>
@@ -3190,20 +3220,20 @@ export default function Studio() {
                 max={360}
                 step={1}
                 value={Math.round(((animalAngle % 360) + 360) % 360)}
-                onChange={(e) => { const v = Number(e.target.value); fijarGiro({ ...giroActual.current, figura: v }); }}
+                onChange={(e) => { const v = Number(e.target.value); fijarGiro({ ...giroObjetivo.current, figura: v }); }}
                 aria-label="Giro de la figura en grados"
               />
             </div>
             <div className="seg">
               <button
                 className="btn"
-                onClick={() => { giroObjetivo.current.figura -= 45; suavizarGiro(); }}
+                onClick={() => girar("figura", -45)}
               >
                 Figura −45°
               </button>
               <button
                 className="btn"
-                onClick={() => { giroObjetivo.current.figura += 45; suavizarGiro(); }}
+                onClick={() => girar("figura", 45)}
               >
                 Figura +45°
               </button>
@@ -3220,7 +3250,7 @@ export default function Studio() {
                     className={"btn " + (!moonFlipped ? "active" : "")}
                     onClick={() => setMoonFlipped(false)}
                   >
-                    Cuenco ☾
+                    Acostada ☾
                   </button>
                   <button
                     className={"btn " + (moonFlipped ? "active" : "")}
@@ -3230,7 +3260,8 @@ export default function Studio() {
                   </button>
                 </div>
                 <small className="note">
-                  Cuenco: cóncava hacia arriba, como en el diseño. Arco: convexa
+                  Acostada: tapa plana arriba y cuerpo grueso abajo, como tu
+                  foto. Arco: convexa
                   hacia arriba, con los cuernos hacia abajo, como la foto del
                   producto real. La figura, la huella y el grabado se recolocan
                   sobre la nueva superficie.
@@ -3293,7 +3324,7 @@ export default function Studio() {
         </aside>
       </div>
       <div className="mobilebar">
-        <button className="btn" onClick={() => { giroObjetivo.current.urna -= 45; suavizarGiro(); }}>
+        <button className="btn" onClick={() => girar("urna", -45)}>
           <RotateCcw size={17} />
         </button>
         <button className="primary" onClick={png}>

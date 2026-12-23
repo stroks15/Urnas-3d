@@ -1,8 +1,8 @@
-const CACHE_NAME = "nextli-urnas-v8-pr6";
+const CACHE_NAME = "nextli-urnas-imagenes-v1";
 const APP_SHELL = ["/", "/manifest.json", "/icon.svg", "/icon-192.png", "/icon-512.png", "/fonts/DejaVuSans.ttf"];
 // Modelos GLB reales (Fase 6): se precargan para la APK offline, pero sin
 // tumbar la instalación si un binario aún no está subido al servidor.
-const GLB_MODELS = ["/models/urnas/clasica.glb", "/models/urnas/corazon.glb", "/models/urnas/casita-lisa.glb", "/models/urnas/huesito.glb", "/models/animales/perro.glb", "/models/animales/gato.glb","/models/urnas/luna.glb","/models/animales/conejo.glb","/models/animales/loro.glb","/models/animales/hamster.glb","/models/animales/tortuga.glb"];
+const GLB_MODELS = ["/images/urnas/luna.webp", "/images/urnas/clasica.webp", "/images/urnas/corazon.webp", "/images/urnas/casita.webp", "/images/urnas/huesito.webp", "/images/animales/perro.webp", "/images/animales/perro-fondo.webp", "/images/animales/gato.webp", "/images/animales/gato-fondo.webp", "/images/animales/conejo.webp", "/images/animales/conejo-fondo.webp", "/images/animales/loro.webp", "/images/animales/loro-fondo.webp", "/images/animales/hamster.webp", "/images/animales/hamster-fondo.webp", "/images/animales/tortuga.webp", "/images/animales/tortuga-fondo.webp", "/images/animales/huron.webp", "/images/animales/huron-fondo.webp", "/images/animales/cuyo.webp", "/images/animales/cuyo-fondo.webp", "/images/animales/erizo.webp", "/images/animales/erizo-fondo.webp", "/images/animales/iguana.webp", "/images/animales/iguana-fondo.webp", "/images/animales/chinchilla.webp", "/images/animales/chinchilla-fondo.webp", "/images/animales/cerdo.webp", "/images/animales/cerdo-fondo.webp"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {

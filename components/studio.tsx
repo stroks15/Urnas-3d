@@ -4,11 +4,15 @@ import React,{useEffect,useState} from "react";
 // Sin 3D girable: urna limpia -> animal de frente -> composición sobre la tapa.
 type Urna={id:string;nombre:string;img:string;ancla:{x:number;y:number;w:number};huella:{x:number;y:number};grabado:{x:number;y:number}};
 const URNAS:Urna[]=[
- {id:"luna",nombre:"Luna",img:"/images/urnas/luna.webp",ancla:{x:46,y:54,w:24},huella:{x:76,y:42},grabado:{x:50,y:62}},
- {id:"clasica",nombre:"Clásica",img:"/images/urnas/clasica.webp",ancla:{x:32,y:34,w:26},huella:{x:66,y:30},grabado:{x:50,y:66}},
- {id:"corazon",nombre:"Corazón",img:"/images/urnas/corazon.webp",ancla:{x:50,y:26,w:28},huella:{x:64,y:52},grabado:{x:50,y:70}},
- {id:"casita",nombre:"Casita",img:"/images/urnas/casita.webp",ancla:{x:50,y:34,w:28},huella:{x:30,y:66},grabado:{x:58,y:72}},
- {id:"huesito",nombre:"Huesito",img:"/images/urnas/huesito.webp",ancla:{x:50,y:52,w:28},huella:{x:72,y:62},grabado:{x:50,y:80}},
+ {id:"luna",nombre:"Luna",img:"/images/urnas/luna.webp",ancla:{x:50,y:40,w:22},huella:{x:72,y:52},grabado:{x:50,y:68}},
+ {id:"clasica",nombre:"Clásica",img:"/images/urnas/clasica.webp",ancla:{x:50,y:50,w:24},huella:{x:68,y:58},grabado:{x:50,y:74}},
+ {id:"corazon",nombre:"Corazón",img:"/images/urnas/corazon.webp",ancla:{x:42,y:42,w:24},huella:{x:66,y:60},grabado:{x:50,y:78}},
+ {id:"casita-lisa",nombre:"Casita lisa",img:"/images/urnas/casita-lisa.webp",ancla:{x:50,y:38,w:24},huella:{x:32,y:70},grabado:{x:58,y:80}},
+ {id:"casita-teja",nombre:"Casita teja",img:"/images/urnas/casita-teja.webp",ancla:{x:50,y:34,w:24},huella:{x:50,y:62},grabado:{x:50,y:82}},
+ {id:"hueso-cromado",nombre:"Hueso cromado",img:"/images/urnas/hueso-cromado.webp",ancla:{x:50,y:48,w:24},huella:{x:72,y:66},grabado:{x:50,y:82}},
+ {id:"hueso-huella",nombre:"Hueso huella",img:"/images/urnas/hueso-huella.webp",ancla:{x:50,y:50,w:24},huella:{x:28,y:60},grabado:{x:52,y:82}},
+ {id:"talavera-pewter",nombre:"Talavera Pewter",img:"/images/urnas/talavera-pewter.webp",ancla:{x:50,y:50,w:24},huella:{x:68,y:60},grabado:{x:50,y:78}},
+ {id:"talavera",nombre:"Talavera",img:"/images/urnas/talavera.webp",ancla:{x:50,y:40,w:24},huella:{x:30,y:72},grabado:{x:50,y:82}},
 ];
 const ANIMALES=["perro","gato","conejo","loro","hamster","tortuga","huron","cuyo","erizo","iguana","chinchilla","cerdo"]
  .map(id=>({id,nombre:id==="hamster"?"Hámster":id==="huron"?"Hurón":id[0].toUpperCase()+id.slice(1),img:`/images/animales/${id}.webp`,fondo:`/images/animales/${id}-fondo.webp`}));
@@ -63,7 +67,7 @@ export default function Studio(){
    {paso===3&&<div className="grabado" style={{left:`${urna.grabado.x}%`,top:`${urna.grabado.y}%`}}>{nombre} · {fechas}</div>}
    <div className="subtitulo">{subtitulo}</div>
   </section>
-  {paso===1&&<section><h2>Escoge tu urna</h2><p className="ayuda">Urnas limpias, sin animal ni huella. Toca una para avanzar →</p>
+  {paso===1&&<section><h2>Escoge tu urna</h2><p className="ayuda">Tus urnas reales NEXTLI, limpias sin animal ni huella. La Luna va girada 180° con las puntas hacia ti. Toca una para avanzar →</p>
    <div className="rejilla">{URNAS.map(u=><button key={u.id} type="button" className={urna.id===u.id?"tarjeta activa":"tarjeta"}
     onClick={()=>{setUrna(u);ir(2);}}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={u.img} alt={`Urna ${u.nombre}`}/><span>{u.nombre}</span></button>)}</div></section>}
   {paso===2&&<section><h2>Escoge su figura</h2><p className="ayuda">Todos de frente, mismo acabado cromo. Toca uno para avanzar →</p>

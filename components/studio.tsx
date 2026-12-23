@@ -25,6 +25,8 @@ const URNAS:Urna[]=[
 ];
 const ANIMALES=["perro","gato","conejo","loro","hamster","tortuga","huron","cuyo","erizo","iguana","chinchilla","cerdo"]
  .map(id=>({id,nombre:id==="hamster"?"Hámster":id==="huron"?"Hurón":id[0].toUpperCase()+id.slice(1),img:`/images/animales/${id}.webp`,fondo:`/images/animales/${id}-fondo.webp`}));
+const FIGURAS=[["sol","Sol"],["cruz","Cruz religiosa"],["ala","Ala"],["arcoiris","Arcoíris"],["estrella","Estrella"],["luna","Luna"],["corazon","Corazón"],["hueso","Hueso"],["huella","Huella"],["flor","Flor"],["mariposa","Mariposa"],["pluma","Pluma"]]
+ .map(([id,nombre])=>({id:"figura-"+id,nombre,img:`/images/figuras/${id}.webp`,fondo:`/images/figuras/${id}-fondo.webp`}));
 const ACABADOS=[{id:"cromo",nombre:"Cromado espejo",filtro:"none"},{id:"dorado",nombre:"Dorado",filtro:"sepia(.55) saturate(2.2) hue-rotate(-8deg) brightness(1.05)"},{id:"negro",nombre:"Negro mate",filtro:"grayscale(1) brightness(.62) contrast(1.15)"},{id:"azul",nombre:"Azul cerámico",filtro:"sepia(.4) saturate(2.4) hue-rotate(175deg)"}];
 const HUELLAS=[{id:"negra",nombre:"Negra",color:"#111111"},{id:"plata",nombre:"Plata",color:"#d7dee6"},{id:"oro",nombre:"Oro",color:"#d4af37"},{id:"blanca",nombre:"Blanca",color:"#ffffff"}];
 function Huella({color,size=54}:{color:string;size?:number}){
@@ -64,7 +66,7 @@ export default function Studio(){
   <header><h1>NEXTLI · Urnas en imagen</h1><p>Personaliza la urna de tu mejor amigo, paso a paso.</p></header>
   <nav className="pasos" aria-label="Pasos del diseño">
    {[1,2,3].map(p=><button key={p} type="button" disabled={p===3&&!animal} aria-current={paso===p?"step":undefined}
-     className={paso===p?"activo":""} onClick={()=>ir(p)}>{p} · {p===1?"Escoger urna":p===2?"Escoger animal":"Personalizar"}</button>)}
+     className={paso===p?"activo":""} onClick={()=>ir(p)}>{p} · {p===1?"Escoger urna":p===2?"Escoger figura":"Personalizar"}</button>)}
   </nav>
   <section className="escena" aria-label="Vista previa de tu urna">
    {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -80,8 +82,11 @@ export default function Studio(){
    <div className="rejilla">{URNAS.map(u=><button key={u.id} type="button" className={urna.id===u.id?"tarjeta activa":"tarjeta"}
     onClick={()=>{setUrna(u);ir(2);}}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={u.img} alt={`Urna ${u.nombre}`}/><span>{u.nombre}</span></button>)}</div></section>}
   {paso===2&&<section><h2>Escoge su figura</h2><p className="ayuda">Todos de frente, mismo acabado cromo. Toca uno para avanzar →</p>
-   <div className="rejilla animales">{ANIMALES.map(a=><button key={a.id} type="button" className={animal?.id===a.id?"tarjeta activa":"tarjeta"}
+   <h3>Animales</h3><div className="rejilla animales">{ANIMALES.map(a=><button key={a.id} type="button" className={animal?.id===a.id?"tarjeta activa":"tarjeta"}
     onClick={()=>{setAnimal(a);ir(3);}}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={a.fondo} alt={a.nombre}/><span>{a.nombre}</span></button>)}</div>
+   <h3>Figuras para la tapa</h3><p className="ayuda">Sol, cruz, ala, arcoíris y más, para usar sobre cualquier urna.</p>
+   <div className="rejilla animales">{FIGURAS.map(a=><button key={a.id} type="button" className={animal?.id===a.id?"tarjeta activa":"tarjeta"}
+    onClick={()=>{setAnimal(a);ir(3);}}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={a.fondo} alt={`Figura ${a.nombre}`}/><span>{a.nombre}</span></button>)}</div>
    <button type="button" className="volver" onClick={()=>ir(1)}>← Volver a urnas</button></section>}
   {paso===3&&<section><h2>Personalizar</h2>
    <h3>Acabado</h3><div className="chips">{ACABADOS.map(a=><button key={a.id} type="button" aria-pressed={acabado.id===a.id}
@@ -96,7 +101,7 @@ export default function Studio(){
    <label>Tamaño<input type="range" min={70} max={130} value={tamano} onChange={e=>setTamano(+e.target.value)}/></label>
    <label>Posición<input type="range" min={-60} max={60} value={posX} onChange={e=>setPosX(+e.target.value)}/></label>
    <div className="acciones">
-    <button type="button" className="volver" onClick={()=>ir(2)}>Cambiar animal</button>
+    <button type="button" className="volver" onClick={()=>ir(2)}>Cambiar figura</button>
     <button type="button" className="volver" onClick={()=>ir(1)}>← Volver a urnas</button>
     <button type="button" className="descargar" onClick={descargar}>Descargar PNG</button>
    </div></section>}

@@ -4,22 +4,23 @@ import React,{useEffect,useState} from "react";
 // Sin 3D girable: urna limpia -> animal de frente -> composición sobre la tapa.
 type Urna={id:string;nombre:string;img:string;ancla:{x:number;y:number;w:number};huella:{x:number;y:number};grabado:{x:number;y:number}};
 const URNAS:Urna[]=[
- {id:"luna",nombre:"Luna",img:"/images/urnas/luna.webp",ancla:{x:50,y:40,w:22},huella:{x:70,y:58},grabado:{x:50,y:70}},
+ {id:"luna",nombre:"Luna",img:"/images/urnas/luna.webp",ancla:{x:50,y:34,w:20},huella:{x:68,y:62},grabado:{x:50,y:78}},
  {id:"clasica",nombre:"Clásica",img:"/images/urnas/clasica.webp",ancla:{x:50,y:48,w:24},huella:{x:72,y:72},grabado:{x:42,y:84}},
- {id:"corazon",nombre:"Corazón",img:"/images/urnas/corazon.webp",ancla:{x:50,y:24,w:22},huella:{x:68,y:62},grabado:{x:50,y:84}},
+ {id:"corazon",nombre:"Corazón",img:"/images/urnas/corazon.webp",ancla:{x:50,y:18,w:20},huella:{x:66,y:66},grabado:{x:42,y:84}},
  {id:"casita-lisa",nombre:"Casita lisa",img:"/images/urnas/casita-lisa.webp",ancla:{x:50,y:30,w:24},huella:{x:30,y:72},grabado:{x:60,y:86}},
  {id:"casita-teja",nombre:"Casita teja",img:"/images/urnas/casita-teja.webp",ancla:{x:50,y:26,w:20},huella:{x:50,y:54},grabado:{x:50,y:84}},
- {id:"hueso-cromado",nombre:"Hueso limpio",img:"/images/urnas/hueso-cromado.webp",ancla:{x:50,y:58,w:22},huella:{x:72,y:72},grabado:{x:42,y:84}},
+ {id:"hueso-cromado",nombre:"Hueso limpio",img:"/images/urnas/hueso-cromado.webp",ancla:{x:50,y:18,w:20},huella:{x:66,y:66},grabado:{x:42,y:84}},
  {id:"talavera-pewter",nombre:"Talavera Pewter",img:"/images/urnas/talavera-pewter.webp",ancla:{x:50,y:40,w:24},huella:{x:70,y:68},grabado:{x:42,y:84}},
  {id:"talavera",nombre:"Talavera",img:"/images/urnas/talavera.webp",ancla:{x:50,y:30,w:22},huella:{x:68,y:66},grabado:{x:50,y:86}},
  {id:"cofre",nombre:"Cofre",img:"/images/urnas/cofre.webp",ancla:{x:50,y:38,w:24},huella:{x:70,y:70},grabado:{x:42,y:84}},
- {id:"estrella",nombre:"Estrella",img:"/images/urnas/estrella.webp",ancla:{x:50,y:32,w:20},huella:{x:50,y:58},grabado:{x:50,y:86}},
+ {id:"estrella",nombre:"Estrella acostada",img:"/images/urnas/estrella.webp",ancla:{x:50,y:36,w:20},huella:{x:66,y:64},grabado:{x:50,y:84}},
  {id:"nube",nombre:"Nube",img:"/images/urnas/nube.webp",ancla:{x:50,y:38,w:22},huella:{x:68,y:66},grabado:{x:42,y:84}},
- {id:"gota",nombre:"Gota",img:"/images/urnas/gota.webp",ancla:{x:50,y:24,w:20},huella:{x:62,y:66},grabado:{x:50,y:86}},
- {id:"arbol",nombre:"Árbol",img:"/images/urnas/arbol.webp",ancla:{x:50,y:20,w:20},huella:{x:68,y:78},grabado:{x:50,y:90}},
  {id:"esfera",nombre:"Esfera",img:"/images/urnas/esfera.webp",ancla:{x:50,y:28,w:22},huella:{x:68,y:66},grabado:{x:50,y:86}},
  {id:"cilindro",nombre:"Cilindro",img:"/images/urnas/cilindro.webp",ancla:{x:50,y:26,w:22},huella:{x:62,y:62},grabado:{x:50,y:84}},
- {id:"piramide",nombre:"Pirámide",img:"/images/urnas/piramide.webp",ancla:{x:50,y:24,w:20},huella:{x:62,y:72},grabado:{x:50,y:88}},
+ {id:"sol",nombre:"Sol",img:"/images/urnas/sol.webp",ancla:{x:50,y:14,w:18},huella:{x:66,y:72},grabado:{x:42,y:88}},
+ {id:"cruz",nombre:"Cruz religiosa",img:"/images/urnas/cruz.webp",ancla:{x:50,y:14,w:18},huella:{x:66,y:72},grabado:{x:42,y:88}},
+ {id:"ala",nombre:"Ala",img:"/images/urnas/ala.webp",ancla:{x:50,y:16,w:18},huella:{x:66,y:72},grabado:{x:42,y:88}},
+ {id:"arcoiris",nombre:"Arcoíris",img:"/images/urnas/arcoiris.webp",ancla:{x:50,y:18,w:18},huella:{x:66,y:74},grabado:{x:42,y:88}},
  {id:"libro",nombre:"Libro",img:"/images/urnas/libro.webp",ancla:{x:50,y:48,w:24},huella:{x:70,y:68},grabado:{x:42,y:84}},
 ];
 const ANIMALES=["perro","gato","conejo","loro","hamster","tortuga","huron","cuyo","erizo","iguana","chinchilla","cerdo"]
@@ -75,7 +76,7 @@ export default function Studio(){
    {paso===3&&<div className="grabado" style={{left:`${urna.grabado.x}%`,top:`${urna.grabado.y}%`}}>{nombre} · {fechas}</div>}
    <div className="subtitulo">{subtitulo}</div>
   </section>
-  {paso===1&&<section><h2>Escoge tu urna</h2><p className="ayuda">17 urnas completas en gris claro sólido parejo, limpias sin animal ni huella, misma escala de catálogo. Toca una para avanzar →</p>
+  {paso===1&&<section><h2>Escoge tu urna</h2><p className="ayuda">18 urnas completas en gris claro sólido parejo, limpias sin animal ni huella, misma escala de catálogo. Toca una para avanzar →</p>
    <div className="rejilla">{URNAS.map(u=><button key={u.id} type="button" className={urna.id===u.id?"tarjeta activa":"tarjeta"}
     onClick={()=>{setUrna(u);ir(2);}}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={u.img} alt={`Urna ${u.nombre}`}/><span>{u.nombre}</span></button>)}</div></section>}
   {paso===2&&<section><h2>Escoge su figura</h2><p className="ayuda">Todos de frente, mismo acabado cromo. Toca uno para avanzar →</p>

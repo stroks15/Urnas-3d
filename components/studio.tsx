@@ -11,15 +11,15 @@ type Soporte = { y: number; ancho: number; fondo: number; frenteZ: number; frent
 type Urna = { id: string; nombre: string; img: string; soporte: Soporte };
 const S = (y:number,ancho:number,fondo:number,frenteZ:number,frenteY:number,radio=1):Soporte=>({y,ancho,fondo,frenteZ,frenteY,radio});
 const URNAS: Urna[] = [
- {id:"luna",nombre:"Luna",img:"/images/urnas/luna.webp",soporte:S(0.52,1.15,0.62,0.72,0.28,1.05)},
+ {id:"luna",nombre:"Luna",img:"/images/urnas/luna.webp",soporte:S(0.56,1.15,0.62,1.04,0.26,1.05)},
  {id:"clasica",nombre:"Clásica",img:"/images/urnas/clasica.webp",soporte:S(1.62,0.95,0.95,0.86,0.78,0.88)},
  {id:"corazon",nombre:"Corazón",img:"/images/urnas/corazon.webp",soporte:S(1.58,0.62,0.55,0.42,0.82,0.95)},
- {id:"casita-lisa",nombre:"Casita lisa",img:"/images/urnas/casita-lisa.webp",soporte:S(1.72,0.55,0.8,0.66,0.72,1.15)},
- {id:"casita-teja",nombre:"Casita teja",img:"/images/urnas/casita-teja.webp",soporte:S(1.78,0.5,0.75,0.62,0.7,1.05)},
+ {id:"casita-lisa",nombre:"Casita lisa",img:"/images/urnas/casita-lisa.webp",soporte:S(1.74,0.9,0.85,0.54,0.62,1.15)},
+ {id:"casita-teja",nombre:"Casita teja",img:"/images/urnas/casita-teja.webp",soporte:S(1.74,0.9,0.85,0.54,0.62,1.05)},
  {id:"hueso-solido",nombre:"Hueso sólido",img:"/images/urnas/hueso-cromado.webp",soporte:S(0.72,1.25,0.72,0.62,0.36,1.15)},
  {id:"talavera-pewter",nombre:"Talavera Pewter",img:"/images/urnas/talavera-pewter.webp",soporte:S(1.5,0.9,0.9,0.92,0.72,0.95)},
  {id:"talavera",nombre:"Talavera",img:"/images/urnas/talavera.webp",soporte:S(1.58,0.82,0.82,0.8,0.76,0.82)},
- {id:"cofre",nombre:"Cofre",img:"/images/urnas/cofre.webp",soporte:S(1.14,1.05,0.72,0.68,0.58,1.2)},
+ {id:"cofre",nombre:"Cofre",img:"/images/urnas/cofre.webp",soporte:S(1.16,1.15,0.85,0.54,0.54,1.2)},
  {id:"estrella",nombre:"Estrella acostada",img:"/images/urnas/estrella.webp",soporte:S(0.55,0.9,0.9,0.78,0.28,1.05)},
  {id:"nube",nombre:"Nube",img:"/images/urnas/nube.webp",soporte:S(1.28,0.95,0.72,0.66,0.62,1.05)},
  {id:"esfera",nombre:"Esfera",img:"/images/urnas/esfera.webp",soporte:S(1.62,0.55,0.55,0.82,0.8,0.85)},
@@ -40,7 +40,7 @@ const ANIMALES=[
 ];
 const ELEMENTOS=["sol","cruz","ala","arcoiris","estrella","luna","corazon","hueso","huella","flor","mariposa","pluma"].map(id=>({id,nombre:({sol:"Sol",cruz:"Cruz religiosa",ala:"Ala",arcoiris:"Arcoíris",estrella:"Estrella",luna:"Luna",corazon:"Corazón",hueso:"Hueso",huella:"Huella",flor:"Flor",mariposa:"Mariposa",pluma:"Pluma"} as Record<string,string>)[id],img:`/images/figuras/${id}.webp`}));
 const ACABADOS=[
- {id:"cromo",nombre:"Cromado espejo extra brillante",color:"#f2f5f8",metal:0.88,rug:0.05},
+ {id:"cromo",nombre:"Cromado espejo extra brillante",color:"#eef2f6",metal:0.8,rug:0.04},
  {id:"negro",nombre:"Negro brillante",color:"#17181c",metal:0.9,rug:0.08},
  {id:"dorado",nombre:"Dorado brillante",color:"#f2c14e",metal:0.82,rug:0.12},
  {id:"blanco",nombre:"Blanco brillante",color:"#f7f3ea",metal:0.35,rug:0.12},
@@ -63,13 +63,13 @@ function Esfera({pos,r,mat,esc=[1,1,1]}:any){return <mesh position={pos} scale={
 function Cilindro({pos,r,h,mat,rot=[0,0,0],r2}:any){return <mesh position={pos} rotation={rot} material={mat} castShadow receiveShadow><cylinderGeometry args={[r2??r,r,h,48]}/></mesh>;}
 function CuerpoUrna({id,mat}:{id:string;mat:THREE.Material}){
  switch(id){
-  case "luna":return <group><Extruido shape={luna()} depth={0.42} mat={mat} pos={[0,0.26,0]} rot={[-Math.PI/2,0,Math.PI]} esc={1.02}/><Cilindro pos={[0,0.5,-0.08]} r={0.42} h={0.07} mat={mat}/></group>;
+  case "luna":return <group><Extruido shape={luna()} depth={0.42} mat={mat} pos={[0,0.26,0]} rot={[-Math.PI/2,0,Math.PI]} esc={1.02}/><Cilindro pos={[0,0.53,-0.05]} r={0.46} h={0.08} mat={mat}/></group>;
   case "clasica":return <group><Lathe mat={mat} puntos={[[0.01,0],[0.62,0],[0.82,0.12],[0.88,0.55],[0.8,1.12],[0.62,1.34],[0.64,1.46],[0.5,1.54],[0.01,1.58]]}/><Cilindro pos={[0,1.6,0]} r={0.48} h={0.08} mat={mat}/></group>;
   case "corazon":return <group><Extruido shape={corazon()} depth={0.62} mat={mat} pos={[0,0.82,0]} esc={0.92}/><Cilindro pos={[0,1.56,0]} r={0.3} h={0.08} mat={mat}/></group>;
-  case "casita-lisa":case "casita-teja":{const teja=id==="casita-teja";const techo=new THREE.Shape();techo.moveTo(-0.78,0);techo.lineTo(0.78,0);techo.lineTo(0,0.62);techo.closePath();return <group><Caja pos={[0,0.55,0]} size={[1.28,1.1,1.05]} mat={mat}/><Extruido shape={techo} depth={1.12} mat={mat} pos={[0,1.42,0]}/>{teja&&[-0.45,-0.22,0,0.22,0.45].map((x,i)=><Cilindro key={i} pos={[x,1.48-Math.abs(x)*0.55,0.58]} r={0.055} h={1.05} rot={[0,0,Math.PI/2]} mat={mat}/>) }<Cilindro pos={[0,1.7,0]} r={0.24} h={0.07} mat={mat}/></group>;}
+  case "casita-lisa":case "casita-teja":{const teja=id==="casita-teja";const techo=new THREE.Shape();techo.moveTo(-0.78,0);techo.lineTo(0.78,0);techo.lineTo(0,0.62);techo.closePath();return <group><Caja pos={[0,0.06,0]} size={[1.42,0.12,1.18]} mat={mat}/><Caja pos={[0,0.62,0]} size={[1.28,1.04,1.05]} mat={mat}/><Extruido shape={techo} depth={1.14} mat={mat} pos={[0,1.45,0]}/>{teja&&[0.22,0.45,0.68,0.9].flatMap(t=>[-1,1].map(lado=><Cilindro key={`${t}-${lado}`} pos={[lado*0.78*(1-t),1.16+0.62*t,0]} r={0.038} h={1.16} rot={[Math.PI/2,0,0]} mat={mat}/>))}<Cilindro pos={[0,1.78,0]} r={0.3} h={0.07} mat={mat}/></group>;}
   case "hueso-solido":return <group><Cilindro pos={[0,0.38,0]} r={0.34} h={1.55} rot={[0,0,Math.PI/2]} mat={mat}/>{[[-0.82,0.58],[-0.82,0.2],[0.82,0.58],[0.82,0.2]].map(([x,y],i)=><Esfera key={i} pos={[x,y,0]} r={0.34} mat={mat} esc={[1,1,1.25]}/>) }<Cilindro pos={[0,0.7,0]} r={0.42} h={0.07} mat={mat}/></group>;
   case "talavera-pewter":case "talavera":return <group><Lathe mat={mat} puntos={[[0.01,0],[0.58,0],[0.86,0.22],[0.94,0.68],[0.8,1.14],[0.58,1.3],[0.6,1.42],[0.01,1.46]]}/><Cilindro pos={[0,1.48,0]} r={0.46} h={0.08} mat={mat}/></group>;
-  case "cofre":return <group><Caja pos={[0,0.5,0]} size={[1.65,1,1.05]} mat={mat}/><Caja pos={[0,1.04,0]} size={[1.76,0.1,1.16]} mat={mat}/><Caja pos={[0,1.11,0]} size={[1.58,0.05,0.98]} mat={mat}/></group>;
+  case "cofre":return <group><Caja pos={[0,0.05,0]} size={[1.74,0.1,1.14]} mat={mat}/><Caja pos={[0,0.56,0]} size={[1.65,0.94,1.05]} mat={mat}/><Caja pos={[0,1.06,0]} size={[1.78,0.09,1.18]} mat={mat}/><Caja pos={[0,1.13,0]} size={[1.6,0.06,1]} mat={mat}/></group>;
   case "estrella":return <group><Extruido shape={estrella()} depth={0.42} mat={mat} pos={[0,0.27,0]} rot={[-Math.PI/2,0,0]} esc={1.02}/><Cilindro pos={[0,0.53,0]} r={0.4} h={0.07} mat={mat}/></group>;
   case "nube":return <group>{[[-0.58,0.48,0.52],[0,0.66,0.66],[0.58,0.48,0.52],[-0.3,0.34,0.55],[0.32,0.34,0.55]].map(([x,y,r],i)=><Esfera key={i} pos={[x,y,0]} r={r} mat={mat} esc={[1,0.82,0.78]}/>) }<Cilindro pos={[0,1.26,0]} r={0.42} h={0.07} mat={mat}/></group>;
   case "esfera":return <group><Esfera pos={[0,0.82,0]} r={0.82} mat={mat}/><Cilindro pos={[0,1.6,0]} r={0.3} h={0.09} mat={mat}/></group>;
@@ -109,7 +109,7 @@ function texturaTexto(lineas:string[],color:string,letra:any,corazonOn:boolean){
  const c=document.createElement("canvas");c.width=1024;c.height=640;const x=c.getContext("2d")!;
  x.clearRect(0,0,1024,640);x.fillStyle=color;x.textAlign="center";x.textBaseline="middle";
  const visibles=lineas.filter(Boolean);const alturas=visibles.length===1?[300]:visibles.length===2?[235,390]:[180,320,455];
- visibles.forEach((t,i)=>{let tam=i===0?150:72;x.font=`${letra.estilo} 700 ${tam}px ${letra.fuente}`;while(x.measureText(t).width>900&&tam>34){tam-=6;x.font=`${letra.estilo} 700 ${tam}px ${letra.fuente}`;}x.lineWidth=5;x.strokeStyle=color==="#ffffff"||color==="#e8bd55"?"rgba(40,26,8,.85)":"rgba(255,255,255,.35)";x.strokeText(t,512,alturas[i]);x.fillText(t,512,alturas[i]);});
+ visibles.forEach((t,i)=>{let tam=i===0?195:88;x.font=`${letra.estilo} 700 ${tam}px ${letra.fuente}`;while(x.measureText(t).width>760&&tam>34){tam-=6;x.font=`${letra.estilo} 700 ${tam}px ${letra.fuente}`;}if(color==="#ffffff"||color==="#e8bd55"){x.lineWidth=5;x.strokeStyle="rgba(40,26,8,.85)";x.strokeText(t,512,alturas[i]);}x.fillText(t,512,alturas[i]);});
  // huella pequeña vinilo sobre el nombre
  x.save();x.translate(512,78);x.scale(0.62,0.62);x.beginPath();x.ellipse(0,18,34,27,0,0,Math.PI*2);x.fill();[[-42,-12],[-15,-28],[15,-28],[42,-12]].forEach(([dx,dy])=>{x.beginPath();x.ellipse(dx,dy,13,18,dx/90,0,Math.PI*2);x.fill();});x.restore();
  if(corazonOn){x.font="58px Georgia";x.fillText("♥",512,578);}
@@ -118,10 +118,10 @@ function texturaTexto(lineas:string[],color:string,letra:any,corazonOn:boolean){
 function Serigrafia({urna,lineas,color,letra,corazonOn,zona}:any){
  const tex=useMemo(()=>texturaTexto(lineas,color,letra,corazonOn),[lineas.join("|"),color,letra,corazonOn]);
  useEffect(()=>()=>tex.dispose(),[tex]);
- if(zona==="tapa")return <mesh position={[0,urna.soporte.y+0.045,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[Math.min(0.52,urna.soporte.ancho*0.48),48]}/><meshBasicMaterial map={tex} transparent depthWrite={false} polygonOffset polygonOffsetFactor={-2}/></mesh>;
- if(["luna","cofre","casita-lisa","casita-teja","libro","hueso-solido"].includes(urna.id))return <mesh position={[0,urna.soporte.frenteY,urna.soporte.frenteZ+0.015]}><planeGeometry args={[Math.min(1.25,urna.soporte.ancho*1.05),0.72]}/><meshBasicMaterial map={tex} transparent depthWrite={false} polygonOffset polygonOffsetFactor={-2}/></mesh>;
+ if(zona==="tapa")return <mesh position={[-0.16,urna.soporte.y+0.09,urna.soporte.fondo*0.44]} rotation={[-Math.PI/2,0,0]} renderOrder={6}><planeGeometry args={[Math.min(1.05,Math.max(0.72,urna.soporte.ancho)),0.56]}/><meshBasicMaterial map={tex} transparent depthWrite={false} polygonOffset polygonOffsetFactor={-4}/></mesh>;
+ if(["cofre","casita-lisa","casita-teja","libro","hueso-solido"].includes(urna.id))return <mesh position={[0,urna.soporte.frenteY,urna.soporte.frenteZ+0.015]}><planeGeometry args={[urna.id==="luna"?0.95:Math.min(1.25,urna.soporte.ancho*1.05),0.68]}/><meshBasicMaterial map={tex} transparent depthWrite={false} polygonOffset polygonOffsetFactor={-2}/></mesh>;
  const r=Math.max(0.42,urna.soporte.radio);
- return <mesh position={[0,urna.soporte.frenteY,0]} rotation={[0,0,0]}><cylinderGeometry args={[r+0.012,r+0.012,0.78,48,1,true,-0.62,1.24]}/><meshBasicMaterial map={tex} transparent side={THREE.DoubleSide} depthWrite={false} polygonOffset polygonOffsetFactor={-2}/></mesh>;
+ return <mesh position={[0,urna.soporte.frenteY,0]} rotation={[0,0,0]}><cylinderGeometry args={[r+0.02,r+0.02,urna.id==="luna"?0.46:0.78,48,1,true,-0.62,1.24]}/><meshBasicMaterial map={tex} transparent side={THREE.DoubleSide} depthWrite={false} polygonOffset polygonOffsetFactor={-2}/></mesh>;
 }
 
 function Camara({vista,controles}:{vista:string;controles:any}){
@@ -151,10 +151,10 @@ export default function Studio(){
  const [guardando,setGuardando]=useState(false);const [aviso,setAviso]=useState("");const [miniGuardada,setMiniGuardada]=useState("");
  const controles=useRef<any>(null);const lienzo=useRef<HTMLCanvasElement|null>(null);
  const animal=ANIMALES.find(a=>a.id===tapa);const elemento=ELEMENTOS.find(e=>e.id===tapa);
- const mat=useMemo(()=>new THREE.MeshPhysicalMaterial({color:acabado.color,metalness:acabado.metal,roughness:Math.max(acabado.rug,0.07),clearcoat:1,clearcoatRoughness:0.04,envMapIntensity:3.6,emissive:new THREE.Color(acabado.color).multiplyScalar(acabado.id==="cromo"?0.16:0.05)}),[acabado]);
+ const mat=useMemo(()=>new THREE.MeshPhysicalMaterial({color:acabado.color,metalness:acabado.metal,roughness:Math.max(acabado.rug,0.07),clearcoat:1,clearcoatRoughness:0.04,envMapIntensity:4,emissive:new THREE.Color(acabado.color).multiplyScalar(acabado.id==="cromo"?0.1:0.05)}),[acabado]);
  const matHuella=useMemo(()=>new THREE.MeshPhysicalMaterial({color:huella==="relieve"?"#2b2f36":"#0c0d10",metalness:0.55,roughness:0.32,clearcoat:1,envMapIntensity:2}),[huella]);
  useEffect(()=>()=>{mat.dispose();},[mat]);
- useEffect(()=>{if(!("serviceWorker" in navigator))return;let recargo=false;const alCambiar=()=>{if(recargo)return;recargo=true;location.reload();};navigator.serviceWorker.addEventListener("controllerchange",alCambiar);navigator.serviceWorker.register("/sw.js?v=9",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});return()=>navigator.serviceWorker.removeEventListener("controllerchange",alCambiar);},[]);
+ useEffect(()=>{if(!("serviceWorker" in navigator))return;let recargo=false;const alCambiar=()=>{if(recargo)return;recargo=true;location.reload();};navigator.serviceWorker.addEventListener("controllerchange",alCambiar);(async()=>{try{const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.filter(r=>!r.active?.scriptURL.includes("v=9")&&!r.installing?.scriptURL.includes("v=9")&&!r.waiting?.scriptURL.includes("v=9")).map(r=>r.unregister()));if("caches" in window){const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=="nextli-urnas-visor3d-v9").map(k=>caches.delete(k)));}const r=await navigator.serviceWorker.register("/sw.js?v=9",{updateViaCache:"none"});await r.update();}catch{}})();return()=>navigator.serviceWorker.removeEventListener("controllerchange",alCambiar);},[]);
  async function guardar(){
   if(!lienzo.current||guardando)return;setGuardando(true);
   try{
@@ -188,11 +188,11 @@ export default function Studio(){
     <Suspense fallback={null}>
      <group position={[0,urna.id==="luna"?-0.45:-0.82,0]} scale={urna.id==="luna"?1.28:1}>
       <CuerpoUrna id={urna.id} mat={mat}/>
-      {animal&&<GlbOrFallback path={animal.glb} material={mat} targetHeight={Math.min(animal.alto,urna.soporte.ancho*0.92)} maxWidth={urna.soporte.ancho} maxDepth={urna.soporte.fondo} bottomY={urna.soporte.y}><group/></GlbOrFallback>}
+      {animal&&<GlbOrFallback path={animal.glb} material={mat} targetHeight={Math.min(animal.alto,Math.max(0.74,urna.soporte.ancho*0.92))} maxWidth={Math.max(urna.soporte.ancho,0.82)} maxDepth={Math.max(urna.soporte.fondo,0.82)} bottomY={urna.soporte.y}><group/></GlbOrFallback>}
       {elemento&&<group position={[0,urna.soporte.y,0]} scale={Math.min(1,urna.soporte.ancho/0.95)}><Elemento3D id={elemento.id} mat={mat}/></group>}
       {huella!=="sin"&&(huellaZona==="tapa"
-       ?<group position={[0,urna.soporte.y+0.045,urna.soporte.fondo*0.3]} rotation={[-Math.PI/2,0,Math.PI]}><Huella3D especie={animal?.id||especieHuella} relieve={huella==="relieve"} mat={matHuella} esc={Math.min(0.44,Math.max(0.3,Math.min(urna.soporte.ancho,urna.soporte.fondo)*0.44))}/></group>
-       :<group position={[0,Math.max(0.22,urna.soporte.frenteY-0.44),urna.soporte.radio+0.09]}><Huella3D especie={animal?.id||especieHuella} relieve={huella==="relieve"} mat={matHuella} esc={Math.min(0.32,Math.max(0.24,urna.soporte.radio*0.34))}/></group>)}
+       ?<group position={[urna.soporte.ancho*0.3,urna.soporte.y+0.08,urna.soporte.fondo*0.3]} rotation={[-Math.PI/2,0,0]}><Huella3D especie={animal?.id||especieHuella} relieve={huella==="relieve"} mat={matHuella} esc={0.34}/></group>
+       :<group position={[-Math.min(0.42,urna.soporte.ancho*0.36),Math.max(0.2,urna.soporte.frenteY-0.4),(["luna","cofre","casita-lisa","casita-teja","libro","hueso-solido"].includes(urna.id)?urna.soporte.frenteZ:urna.soporte.radio)+0.045]}><Huella3D especie={animal?.id||especieHuella} relieve={huella==="relieve"} mat={matHuella} esc={0.27}/></group>)}
       {vinilo.id!=="sin"&&(nombre||(!sinFrase&&frase)||(!sinFechas&&fechas))&&<Serigrafia urna={urna} lineas={[nombre,sinFrase?"":frase,sinFechas?"":fechas]} color={vinilo.color} letra={letra} corazonOn={corazonOn} zona={textoZona}/>}
      </group>
      <ContactShadows position={[0,-0.84,0]} opacity={0.72} scale={7} blur={2.4} far={2.2}/>

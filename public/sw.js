@@ -1,4 +1,4 @@
-const CACHE_NAME = "nextli-urnas-visor3d-v8";
+const CACHE_NAME = "nextli-urnas-visor3d-v9";
 const APP_SHELL = ["/", "/manifest.json", "/icon.svg", "/icon-192.png", "/icon-512.png", "/fonts/DejaVuSans.ttf"];
 // Modelos GLB reales (Fase 6): se precargan para la APK offline, pero sin
 // tumbar la instalación si un binario aún no está subido al servidor.

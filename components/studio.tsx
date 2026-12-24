@@ -19,7 +19,7 @@ const URNAS: Urna[] = [
  {id:"hueso-solido",nombre:"Hueso sólido",img:"/images/urnas/hueso-cromado.webp",soporte:S(0.72,1.25,0.72,0.62,0.36,1.15)},
  {id:"talavera-pewter",nombre:"Talavera Pewter",img:"/images/urnas/talavera-pewter.webp",soporte:S(1.5,0.9,0.9,0.92,0.72,0.95)},
  {id:"talavera",nombre:"Talavera",img:"/images/urnas/talavera.webp",soporte:S(1.58,0.82,0.82,0.8,0.76,0.82)},
- {id:"cofre",nombre:"Cofre",img:"/images/urnas/cofre.webp",soporte:S(1.42,1.05,0.72,0.68,0.66,1.2)},
+ {id:"cofre",nombre:"Cofre",img:"/images/urnas/cofre.webp",soporte:S(1.14,1.05,0.72,0.68,0.58,1.2)},
  {id:"estrella",nombre:"Estrella acostada",img:"/images/urnas/estrella.webp",soporte:S(0.55,0.9,0.9,0.78,0.28,1.05)},
  {id:"nube",nombre:"Nube",img:"/images/urnas/nube.webp",soporte:S(1.28,0.95,0.72,0.66,0.62,1.05)},
  {id:"esfera",nombre:"Esfera",img:"/images/urnas/esfera.webp",soporte:S(1.62,0.55,0.55,0.82,0.8,0.85)},
@@ -40,14 +40,14 @@ const ANIMALES=[
 ];
 const ELEMENTOS=["sol","cruz","ala","arcoiris","estrella","luna","corazon","hueso","huella","flor","mariposa","pluma"].map(id=>({id,nombre:({sol:"Sol",cruz:"Cruz religiosa",ala:"Ala",arcoiris:"Arcoíris",estrella:"Estrella",luna:"Luna",corazon:"Corazón",hueso:"Hueso",huella:"Huella",flor:"Flor",mariposa:"Mariposa",pluma:"Pluma"} as Record<string,string>)[id],img:`/images/figuras/${id}.webp`}));
 const ACABADOS=[
- {id:"cromo",nombre:"Cromado extra brillante",color:"#e8edf2",metal:0.72,rug:0.08},
+ {id:"cromo",nombre:"Cromado espejo extra brillante",color:"#f2f5f8",metal:0.88,rug:0.05},
  {id:"negro",nombre:"Negro brillante",color:"#17181c",metal:0.9,rug:0.08},
  {id:"dorado",nombre:"Dorado brillante",color:"#f2c14e",metal:0.82,rug:0.12},
  {id:"blanco",nombre:"Blanco brillante",color:"#f7f3ea",metal:0.35,rug:0.12},
  {id:"grafito",nombre:"Grafito brillante",color:"#4b5058",metal:1,rug:0.1},
  {id:"cobre",nombre:"Cobre brillante",color:"#c47a56",metal:1,rug:0.06},
 ];
-const VINILOS=[{id:"sin",nombre:"Sin serigrafía",color:""},{id:"negro",nombre:"Negro",color:"#111111"},{id:"blanco",nombre:"Blanco",color:"#ffffff"},{id:"plata",nombre:"Plata",color:"#d7dce2"},{id:"oro",nombre:"Oro",color:"#e8bd55"}];
+const VINILOS=[{id:"sin",nombre:"Sin serigrafía",color:""},{id:"negro",nombre:"Negro",color:"#111111"},{id:"blanco",nombre:"Blanco",color:"#ffffff"},{id:"plata",nombre:"Plateado",color:"#d7dce2"},{id:"oro",nombre:"Dorado",color:"#e8bd55"}];
 const LETRAS=[{id:"clasica",nombre:"Clásica",fuente:"Georgia,serif",estilo:"italic"},{id:"elegante",nombre:"Elegante",fuente:"'Palatino Linotype',Georgia,serif",estilo:"italic"},{id:"moderna",nombre:"Moderna",fuente:"Inter,system-ui,sans-serif",estilo:"normal"},{id:"serif",nombre:"Serif",fuente:"'Times New Roman',serif",estilo:"normal"}];
 type Pestana="urna"|"tapa"|"huella"|"texto"|"acabado";
 function estrella(puntas=5,ext=1,int=0.48){const s=new THREE.Shape();for(let i=0;i<puntas*2;i++){const r=i%2?int:ext,a=(i/(puntas*2))*Math.PI*2-Math.PI/2;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?s.lineTo(x,y):s.moveTo(x,y);}s.closePath();return s;}
@@ -69,7 +69,7 @@ function CuerpoUrna({id,mat}:{id:string;mat:THREE.Material}){
   case "casita-lisa":case "casita-teja":{const teja=id==="casita-teja";const techo=new THREE.Shape();techo.moveTo(-0.78,0);techo.lineTo(0.78,0);techo.lineTo(0,0.62);techo.closePath();return <group><Caja pos={[0,0.55,0]} size={[1.28,1.1,1.05]} mat={mat}/><Extruido shape={techo} depth={1.12} mat={mat} pos={[0,1.42,0]}/>{teja&&[-0.45,-0.22,0,0.22,0.45].map((x,i)=><Cilindro key={i} pos={[x,1.48-Math.abs(x)*0.55,0.58]} r={0.055} h={1.05} rot={[0,0,Math.PI/2]} mat={mat}/>) }<Cilindro pos={[0,1.7,0]} r={0.24} h={0.07} mat={mat}/></group>;}
   case "hueso-solido":return <group><Cilindro pos={[0,0.38,0]} r={0.34} h={1.55} rot={[0,0,Math.PI/2]} mat={mat}/>{[[-0.82,0.58],[-0.82,0.2],[0.82,0.58],[0.82,0.2]].map(([x,y],i)=><Esfera key={i} pos={[x,y,0]} r={0.34} mat={mat} esc={[1,1,1.25]}/>) }<Cilindro pos={[0,0.7,0]} r={0.42} h={0.07} mat={mat}/></group>;
   case "talavera-pewter":case "talavera":return <group><Lathe mat={mat} puntos={[[0.01,0],[0.58,0],[0.86,0.22],[0.94,0.68],[0.8,1.14],[0.58,1.3],[0.6,1.42],[0.01,1.46]]}/><Cilindro pos={[0,1.48,0]} r={0.46} h={0.08} mat={mat}/></group>;
-  case "cofre":return <group><Caja pos={[0,0.5,0]} size={[1.65,1,1.05]} mat={mat}/><Cilindro pos={[0,1,0]} r={0.53} h={1.65} rot={[0,0,Math.PI/2]} mat={mat}/><Caja pos={[0,0.72,0.54]} size={[0.28,0.34,0.06]} mat={mat}/></group>;
+  case "cofre":return <group><Caja pos={[0,0.5,0]} size={[1.65,1,1.05]} mat={mat}/><Caja pos={[0,1.04,0]} size={[1.76,0.1,1.16]} mat={mat}/><Caja pos={[0,1.11,0]} size={[1.58,0.05,0.98]} mat={mat}/></group>;
   case "estrella":return <group><Extruido shape={estrella()} depth={0.42} mat={mat} pos={[0,0.27,0]} rot={[-Math.PI/2,0,0]} esc={1.02}/><Cilindro pos={[0,0.53,0]} r={0.4} h={0.07} mat={mat}/></group>;
   case "nube":return <group>{[[-0.58,0.48,0.52],[0,0.66,0.66],[0.58,0.48,0.52],[-0.3,0.34,0.55],[0.32,0.34,0.55]].map(([x,y,r],i)=><Esfera key={i} pos={[x,y,0]} r={r} mat={mat} esc={[1,0.82,0.78]}/>) }<Cilindro pos={[0,1.26,0]} r={0.42} h={0.07} mat={mat}/></group>;
   case "esfera":return <group><Esfera pos={[0,0.82,0]} r={0.82} mat={mat}/><Cilindro pos={[0,1.6,0]} r={0.3} h={0.09} mat={mat}/></group>;
@@ -109,17 +109,21 @@ function texturaTexto(lineas:string[],color:string,letra:any,corazonOn:boolean){
  const c=document.createElement("canvas");c.width=1024;c.height=640;const x=c.getContext("2d")!;
  x.clearRect(0,0,1024,640);x.fillStyle=color;x.textAlign="center";x.textBaseline="middle";
  const visibles=lineas.filter(Boolean);const alturas=visibles.length===1?[300]:visibles.length===2?[235,390]:[180,320,455];
- visibles.forEach((t,i)=>{let tam=i===0?150:72;x.font=`${letra.estilo} 700 ${tam}px ${letra.fuente}`;while(x.measureText(t).width>900&&tam>34){tam-=6;x.font=`${letra.estilo} 700 ${tam}px ${letra.fuente}`;}x.fillText(t,512,alturas[i]);});
- if(corazonOn){x.font="64px Georgia";x.fillText("♥",512,565);}
+ visibles.forEach((t,i)=>{let tam=i===0?150:72;x.font=`${letra.estilo} 700 ${tam}px ${letra.fuente}`;while(x.measureText(t).width>900&&tam>34){tam-=6;x.font=`${letra.estilo} 700 ${tam}px ${letra.fuente}`;}x.lineWidth=5;x.strokeStyle=color==="#ffffff"||color==="#e8bd55"?"rgba(40,26,8,.85)":"rgba(255,255,255,.35)";x.strokeText(t,512,alturas[i]);x.fillText(t,512,alturas[i]);});
+ // huella pequeña vinilo sobre el nombre
+ x.save();x.translate(512,78);x.scale(0.62,0.62);x.beginPath();x.ellipse(0,18,34,27,0,0,Math.PI*2);x.fill();[[-42,-12],[-15,-28],[15,-28],[42,-12]].forEach(([dx,dy])=>{x.beginPath();x.ellipse(dx,dy,13,18,dx/90,0,Math.PI*2);x.fill();});x.restore();
+ if(corazonOn){x.font="58px Georgia";x.fillText("♥",512,578);}
  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;return tex;
 }
 function Serigrafia({urna,lineas,color,letra,corazonOn,zona}:any){
  const tex=useMemo(()=>texturaTexto(lineas,color,letra,corazonOn),[lineas.join("|"),color,letra,corazonOn]);
  useEffect(()=>()=>tex.dispose(),[tex]);
  if(zona==="tapa")return <mesh position={[0,urna.soporte.y+0.045,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[Math.min(0.52,urna.soporte.ancho*0.48),48]}/><meshBasicMaterial map={tex} transparent depthWrite={false} polygonOffset polygonOffsetFactor={-2}/></mesh>;
+ if(["luna","cofre","casita-lisa","casita-teja","libro","hueso-solido"].includes(urna.id))return <mesh position={[0,urna.soporte.frenteY,urna.soporte.frenteZ+0.015]}><planeGeometry args={[Math.min(1.25,urna.soporte.ancho*1.05),0.72]}/><meshBasicMaterial map={tex} transparent depthWrite={false} polygonOffset polygonOffsetFactor={-2}/></mesh>;
  const r=Math.max(0.42,urna.soporte.radio);
  return <mesh position={[0,urna.soporte.frenteY,0]} rotation={[0,0,0]}><cylinderGeometry args={[r+0.012,r+0.012,0.78,48,1,true,-0.62,1.24]}/><meshBasicMaterial map={tex} transparent side={THREE.DoubleSide} depthWrite={false} polygonOffset polygonOffsetFactor={-2}/></mesh>;
 }
+
 function Camara({vista,controles}:{vista:string;controles:any}){
  const {camera,invalidate}=useThree();
  useEffect(()=>{if(vista==="superior")camera.position.set(0,5.8,0.7);else camera.position.set(0,0.75,5.6);camera.lookAt(0,0.05,0);controles.current?.target.set(0,0.05,0);controles.current?.update();invalidate();},[vista]);
@@ -127,7 +131,7 @@ function Camara({vista,controles}:{vista:string;controles:any}){
 }
 export default function Studio(){
  const params=typeof window!=="undefined"?new URLSearchParams(location.search):new URLSearchParams();
- const [urna,setUrna]=useState(()=>URNAS.find(u=>u.id===params.get("urna"))||URNAS[1]);
+ const [urna,setUrna]=useState(()=>URNAS.find(u=>u.id===params.get("urna"))||URNAS.find(u=>u.id==="cofre")!);
  const [acabado,setAcabado]=useState(ACABADOS[0]);
  const [tapa,setTapa]=useState<string>(params.get("tapa")||"sin");
  const [huella,setHuella]=useState(params.get("huella")||"sin");
@@ -147,10 +151,10 @@ export default function Studio(){
  const [guardando,setGuardando]=useState(false);const [aviso,setAviso]=useState("");const [miniGuardada,setMiniGuardada]=useState("");
  const controles=useRef<any>(null);const lienzo=useRef<HTMLCanvasElement|null>(null);
  const animal=ANIMALES.find(a=>a.id===tapa);const elemento=ELEMENTOS.find(e=>e.id===tapa);
- const mat=useMemo(()=>new THREE.MeshPhysicalMaterial({color:acabado.color,metalness:acabado.metal,roughness:Math.max(acabado.rug,0.07),clearcoat:1,clearcoatRoughness:0.04,envMapIntensity:3.4,emissive:new THREE.Color(acabado.color).multiplyScalar(0.08)}),[acabado]);
+ const mat=useMemo(()=>new THREE.MeshPhysicalMaterial({color:acabado.color,metalness:acabado.metal,roughness:Math.max(acabado.rug,0.07),clearcoat:1,clearcoatRoughness:0.04,envMapIntensity:3.6,emissive:new THREE.Color(acabado.color).multiplyScalar(acabado.id==="cromo"?0.16:0.05)}),[acabado]);
  const matHuella=useMemo(()=>new THREE.MeshPhysicalMaterial({color:huella==="relieve"?"#2b2f36":"#0c0d10",metalness:0.55,roughness:0.32,clearcoat:1,envMapIntensity:2}),[huella]);
  useEffect(()=>()=>{mat.dispose();},[mat]);
- useEffect(()=>{if(!("serviceWorker" in navigator))return;let recargo=false;const alCambiar=()=>{if(recargo)return;recargo=true;location.reload();};navigator.serviceWorker.addEventListener("controllerchange",alCambiar);navigator.serviceWorker.register("/sw.js?v=8",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});return()=>navigator.serviceWorker.removeEventListener("controllerchange",alCambiar);},[]);
+ useEffect(()=>{if(!("serviceWorker" in navigator))return;let recargo=false;const alCambiar=()=>{if(recargo)return;recargo=true;location.reload();};navigator.serviceWorker.addEventListener("controllerchange",alCambiar);navigator.serviceWorker.register("/sw.js?v=9",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});return()=>navigator.serviceWorker.removeEventListener("controllerchange",alCambiar);},[]);
  async function guardar(){
   if(!lienzo.current||guardando)return;setGuardando(true);
   try{
@@ -169,7 +173,7 @@ export default function Studio(){
    setMiniGuardada(URL.createObjectURL(blob));setAviso(`Imagen guardada y verificada: ${nombreArchivo} · ${Math.round(blob.size/1024)} KB · frente y superior`);
   }catch(e:any){setAviso(`No se pudo guardar: ${e?.message||e}`);}finally{setGuardando(false);}
  }
- const silueta=(id:string)=>{const formas:Record<string,string>={luna:"M15 62 A38 38 0 1 0 85 62 A30 30 0 1 1 15 62",clasica:"M30 22 h40 l6 14 v34 a10 10 0 0 1 -10 10 h-32 a10 10 0 0 1 -10 -10 v-34 z","casita-lisa":"M18 48 L50 20 L82 48 V82 H18 Z","casita-teja":"M14 50 L50 18 L86 50 M22 44 V82 H78 V44",corazon:"M50 84 C18 60 20 28 38 26 C47 25 50 34 50 40 C50 34 53 25 62 26 C80 28 82 60 50 84","hueso-solido":"M24 34 a12 12 0 1 1 8 20 h36 a12 12 0 1 1 8 -20 a12 12 0 1 0 -8 20 H32 a12 12 0 1 0 -8 -20",sol:"M50 14 L58 34 L78 26 L70 46 L90 50 L70 58 L78 78 L58 68 L50 88 L42 68 L22 78 L30 58 L10 50 L30 46 L22 26 L42 34 Z",cruz:"M42 14 h16 v24 h24 v16 h-24 v32 h-16 v-32 h-24 v-16 h24 z",ala:"M28 86 C24 48 44 22 82 14 C66 34 70 46 76 58 C60 52 58 66 60 78 C46 68 38 78 28 86",arcoiris:"M16 82 a34 34 0 0 1 68 0 h-16 a18 18 0 0 0 -36 0 z",estrella:"M50 14 L60 40 L88 42 L66 60 L74 88 L50 70 L26 88 L34 60 L12 42 L40 40 Z",nube:"M28 78 a16 16 0 0 1 2-32 a20 20 0 0 1 38-6 a16 16 0 0 1 4 38 z",esfera:"M50 16 a34 34 0 1 0 0 68 a34 34 0 1 0 0-68",cilindro:"M26 24 h48 v56 h-48 z",cofre:"M16 42 a34 20 0 0 1 68 0 v40 h-68 z",libro:"M28 18 h48 v64 h-48 z M28 18 a10 32 0 0 0 0 64","talavera-pewter":"M34 20 h32 l10 18 v32 a12 12 0 0 1 -12 12 h-28 a12 12 0 0 1 -12 -12 v-32 z",talavera:"M36 20 h28 l8 16 v34 a10 10 0 0 1 -10 10 h-24 a10 10 0 0 1 -10 -10 v-34 z"};return <svg viewBox="0 0 100 100" className="v3-silueta" aria-hidden="true"><path d={formas[id]||formas.cilindro}/></svg>;};
+ const silueta=(id:string)=>{const formas:Record<string,string>={luna:"M10 32 Q50 92 90 32 Q50 60 10 32 Z",clasica:"M30 22 h40 l6 14 v34 a10 10 0 0 1 -10 10 h-32 a10 10 0 0 1 -10 -10 v-34 z","casita-lisa":"M18 48 L50 20 L82 48 V82 H18 Z","casita-teja":"M14 50 L50 18 L86 50 M22 44 V82 H78 V44",corazon:"M50 84 C18 60 20 28 38 26 C47 25 50 34 50 40 C50 34 53 25 62 26 C80 28 82 60 50 84","hueso-solido":"M24 34 a12 12 0 1 1 8 20 h36 a12 12 0 1 1 8 -20 a12 12 0 1 0 -8 20 H32 a12 12 0 1 0 -8 -20",sol:"M50 14 L58 34 L78 26 L70 46 L90 50 L70 58 L78 78 L58 68 L50 88 L42 68 L22 78 L30 58 L10 50 L30 46 L22 26 L42 34 Z",cruz:"M42 14 h16 v24 h24 v16 h-24 v32 h-16 v-32 h-24 v-16 h24 z",ala:"M28 86 C24 48 44 22 82 14 C66 34 70 46 76 58 C60 52 58 66 60 78 C46 68 38 78 28 86",arcoiris:"M16 82 a34 34 0 0 1 68 0 h-16 a18 18 0 0 0 -36 0 z",estrella:"M50 14 L60 40 L88 42 L66 60 L74 88 L50 70 L26 88 L34 60 L12 42 L40 40 Z",nube:"M28 78 a16 16 0 0 1 2-32 a20 20 0 0 1 38-6 a16 16 0 0 1 4 38 z",esfera:"M50 16 a34 34 0 1 0 0 68 a34 34 0 1 0 0-68",cilindro:"M26 24 h48 v56 h-48 z",cofre:"M16 42 a34 20 0 0 1 68 0 v40 h-68 z",libro:"M28 18 h48 v64 h-48 z M28 18 a10 32 0 0 0 0 64","talavera-pewter":"M34 20 h32 l10 18 v32 a12 12 0 0 1 -12 12 h-28 a12 12 0 0 1 -12 -12 v-32 z",talavera:"M36 20 h28 l8 16 v34 a10 10 0 0 1 -10 10 h-24 a10 10 0 0 1 -10 -10 v-34 z"};return <svg viewBox="0 0 100 100" className="v3-silueta" aria-hidden="true"><path d={formas[id]||formas.cilindro}/></svg>;};
  const tarjeta=(activa:boolean,fn:()=>void,nom:string,img?:string,color?:string,id?:string)=>(<button key={nom} aria-pressed={activa} className={activa?"v3-card activa":"v3-card"} onClick={fn}>{id?<span className="v3-mini">{silueta(id)}</span>:color?<span className="v3-mini muestra" style={{background:`radial-gradient(circle at 32% 28%,#ffffffcc,transparent 42%),linear-gradient(145deg,${color},#111)`}}/>:img?<span className="v3-mini">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={img} alt=""/></span>:<span className="v3-mini sin">Sin</span>}<span>{nom}</span></button>);
  const chip=(activa:boolean,fn:()=>void,nom:string)=><button key={nom} aria-pressed={activa} className={activa?"v3-chip activa":"v3-chip"} onClick={fn}>{nom}</button>;
  return <main className="v3-app">
@@ -182,22 +186,22 @@ export default function Studio(){
     <ambientLight intensity={0.85}/><hemisphereLight args={["#fff4dd","#241a10",1.1]}/><directionalLight position={[3,5,4]} intensity={3.2} castShadow shadow-mapSize={[1024,1024]}/>
     <pointLight position={[-3,2.5,2]} intensity={12} color="#ffd9a0"/><pointLight position={[3,1.5,-2]} intensity={8} color="#bcd6ff"/>
     <Suspense fallback={null}>
-     <group position={[0,-0.82,0]}>
+     <group position={[0,urna.id==="luna"?-0.45:-0.82,0]} scale={urna.id==="luna"?1.28:1}>
       <CuerpoUrna id={urna.id} mat={mat}/>
       {animal&&<GlbOrFallback path={animal.glb} material={mat} targetHeight={Math.min(animal.alto,urna.soporte.ancho*0.92)} maxWidth={urna.soporte.ancho} maxDepth={urna.soporte.fondo} bottomY={urna.soporte.y}><group/></GlbOrFallback>}
       {elemento&&<group position={[0,urna.soporte.y,0]} scale={Math.min(1,urna.soporte.ancho/0.95)}><Elemento3D id={elemento.id} mat={mat}/></group>}
       {huella!=="sin"&&(huellaZona==="tapa"
-       ?<group position={[urna.soporte.ancho*0.27,urna.soporte.y+0.045,urna.soporte.fondo*0.28]} rotation={[-Math.PI/2,0,Math.PI]}><Huella3D especie={animal?.id||especieHuella} relieve={huella==="relieve"} mat={matHuella} esc={Math.min(0.44,Math.max(0.3,Math.min(urna.soporte.ancho,urna.soporte.fondo)*0.44))}/></group>
-       :<group position={[-Math.min(urna.soporte.radio,0.85)*0.52,Math.max(0.34,urna.soporte.frenteY-0.34),Math.sqrt(Math.max(0.05,urna.soporte.radio**2-(Math.min(urna.soporte.radio,0.85)*0.52)**2))+0.09]}><Huella3D especie={animal?.id||especieHuella} relieve={huella==="relieve"} mat={matHuella} esc={Math.min(0.42,Math.max(0.29,urna.soporte.radio*0.44))}/></group>)}
+       ?<group position={[0,urna.soporte.y+0.045,urna.soporte.fondo*0.3]} rotation={[-Math.PI/2,0,Math.PI]}><Huella3D especie={animal?.id||especieHuella} relieve={huella==="relieve"} mat={matHuella} esc={Math.min(0.44,Math.max(0.3,Math.min(urna.soporte.ancho,urna.soporte.fondo)*0.44))}/></group>
+       :<group position={[0,Math.max(0.22,urna.soporte.frenteY-0.44),urna.soporte.radio+0.09]}><Huella3D especie={animal?.id||especieHuella} relieve={huella==="relieve"} mat={matHuella} esc={Math.min(0.32,Math.max(0.24,urna.soporte.radio*0.34))}/></group>)}
       {vinilo.id!=="sin"&&(nombre||(!sinFrase&&frase)||(!sinFechas&&fechas))&&<Serigrafia urna={urna} lineas={[nombre,sinFrase?"":frase,sinFechas?"":fechas]} color={vinilo.color} letra={letra} corazonOn={corazonOn} zona={textoZona}/>}
      </group>
      <ContactShadows position={[0,-0.84,0]} opacity={0.72} scale={7} blur={2.4} far={2.2}/>
-     <Environment resolution={256}><group rotation={[-Math.PI/3,0,0]}><Lightformer form="circle" intensity={9} position={[0,5,-9]} scale={2}/><Lightformer intensity={6} position={[-5,1,-1]} scale={[3,0.7,1]}/><Lightformer intensity={6} position={[5,0,0]} scale={[3,0.7,1]}/><Lightformer color="#ffe3b3" intensity={7} position={[0,3,5]} scale={[4,1.2,1]}/></group></Environment>
+     <Environment resolution={256}><group rotation={[-Math.PI/3,0,0]}><Lightformer form="circle" intensity={9} position={[0,5,-9]} scale={2}/><Lightformer intensity={6} position={[-5,1,-1]} scale={[3,0.7,1]}/><Lightformer intensity={6} position={[5,0,0]} scale={[3,0.7,1]}/><Lightformer color="#ffffff" intensity={10} position={[0,2,6]} scale={[7,3,1]}/><Lightformer color="#ffe3b3" intensity={7} position={[0,3,5]} scale={[4,1.2,1]}/></group></Environment>
     </Suspense>
     <OrbitControls ref={controles} makeDefault enablePan={false} minDistance={3.4} maxDistance={8.5} target={[0,0.05,0]}/>
     <Camara vista={vista} controles={controles}/>
    </Canvas>
-   {aviso&&<div className="v3-aviso" role="status">{miniGuardada&&<img src={miniGuardada} alt="Imagen guardada"/>}<span>{aviso}</span></div>}<span className="v3-ayuda">Gira y acerca con el dedo · {urna.nombre} · {acabado.nombre} · v8</span>
+   {aviso&&<div className="v3-aviso" role="status">{miniGuardada&&<img src={miniGuardada} alt="Imagen guardada"/>}<span>{aviso}</span></div>}<span className="v3-ayuda">Gira y acerca con el dedo · {urna.nombre} · {acabado.nombre} · v9</span>
   </section>
   <nav className="v3-tabs" aria-label="Personalizar">{([["urna","Urna"],["tapa","Tapa"],["huella","Huella"],["texto","Texto"],["acabado","Acabado"]] as [Pestana,string][]).map(([id,nom])=><button key={id} aria-pressed={pestana===id} className={pestana===id?"activa":""} onClick={()=>setPestana(id)}>{nom}</button>)}</nav>
   <section className="v3-panel">

@@ -1,149 +1,217 @@
 "use client";
-import React, { useEffect, useState } from "react";
-// NEXTLI Personalizador de Urnas para Mascotas, exactamente como la imagen
-// de Edgar (dorado/negro, 5 pasos): inicio, urna, animal+raza, serigrafía,
-// huellas y posición, vista previa y final frontal + ángulo superior.
-// Usa las imágenes creadas: 18 urnas gris claro, 12 animales figura 3D y
-// 12 figuras/elementos, proporcionales a cada modelo. Sin precios.
-type Caja = [number, number, number, number]; // x, y, ancho, alto en % del lienzo
-type Urna = { id: string; nombre: string; img: string; caja: Caja; aspecto: number; tapa: number; figura: number }; // figura = alto de la escultura como fracción del alto de la urna
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useThree } from "@react-three/fiber";
+import { ContactShadows, Environment, Lightformer, OrbitControls } from "@react-three/drei";
+import * as THREE from "three";
+import { GlbOrFallback } from "@/lib/glb-model";
+import { deliverFile } from "@/lib/deliver-file";
+/* NEXTLI visor 3D real: urna, figura, huella y serigrafía son objetos de una misma escena.
+   Inicio limpio, todo opcional en «Sin» por defecto. Solo animales GLB existentes. */
+type Soporte = { y: number; ancho: number; fondo: number; frenteZ: number; frenteY: number; radio: number };
+type Urna = { id: string; nombre: string; img: string; soporte: Soporte };
+const S = (y:number,ancho:number,fondo:number,frenteZ:number,frenteY:number,radio=1):Soporte=>({y,ancho,fondo,frenteZ,frenteY,radio});
 const URNAS: Urna[] = [
-  { id: "luna", nombre: "Luna", img: "/images/urnas/luna.webp", caja: [21, 46, 57, 41], aspecto: 1.67, tapa: 0.2, figura: 0.55 },
-  { id: "clasica", nombre: "Clásica", img: "/images/urnas/clasica.webp", caja: [5, 33, 90, 63.5], aspecto: 1.7, tapa: 0.16, figura: 0.45 },
-  { id: "corazon", nombre: "Corazón", img: "/images/urnas/corazon.webp", caja: [26.1, 33.3, 47.8, 62.1], aspecto: 0.925, tapa: 0.1, figura: 0.42 },
-  { id: "casita-lisa", nombre: "Casita lisa", img: "/images/urnas/casita-lisa.webp", caja: [13.5, 11.5, 72.9, 84.9], aspecto: 1.031, tapa: 0.34, figura: 0.36 },
-  { id: "casita-teja", nombre: "Casita teja", img: "/images/urnas/casita-teja.webp", caja: [23.8, 11.5, 52.3, 84.8], aspecto: 0.741, tapa: 0.3, figura: 0.36 },
-  { id: "hueso-cromado", nombre: "Hueso limpio", img: "/images/urnas/hueso-cromado.webp", caja: [26.1, 33.3, 47.7, 61.9], aspecto: 0.924, tapa: 0.1, figura: 0.42 },
-  { id: "talavera-pewter", nombre: "Talavera Pewter", img: "/images/urnas/talavera-pewter.webp", caja: [5.1, 14.9, 89.7, 81.5], aspecto: 1.321, tapa: 0.14, figura: 0.38 },
-  { id: "talavera", nombre: "Talavera", img: "/images/urnas/talavera.webp", caja: [18.3, 11.4, 63.3, 85.1], aspecto: 0.893, tapa: 0.06, figura: 0.36 },
-  { id: "cofre", nombre: "Cofre", img: "/images/urnas/cofre.webp", caja: [5, 15.8, 89.9, 80.7], aspecto: 1.338, tapa: 0.22, figura: 0.44 },
-  { id: "estrella", nombre: "Estrella acostada", img: "/images/urnas/estrella.webp", caja: [17.1, 26.3, 77.2, 59.1], aspecto: 1.569, tapa: 0.28, figura: 0.5 },
-  { id: "nube", nombre: "Nube", img: "/images/urnas/nube.webp", caja: [15.6, 11.4, 68.7, 85.1], aspecto: 0.969, tapa: 0.08, figura: 0.38 },
-  { id: "esfera", nombre: "Esfera", img: "/images/urnas/esfera.webp", caja: [15.6, 11.4, 68.7, 85.1], aspecto: 0.969, tapa: 0.08, figura: 0.38 },
-  { id: "cilindro", nombre: "Cilindro", img: "/images/urnas/cilindro.webp", caja: [17.3, 11.4, 65.3, 85.1], aspecto: 0.921, tapa: 0.06, figura: 0.36 },
-  { id: "sol", nombre: "Sol", img: "/images/urnas/sol.webp", caja: [36.2, 17.5, 41.6, 73.5], aspecto: 0.68, tapa: 0.36, figura: 0.34 },
-  { id: "cruz", nombre: "Cruz religiosa", img: "/images/urnas/cruz.webp", caja: [35.7, 12.6, 43.6, 78.3], aspecto: 0.669, tapa: 0.34, figura: 0.34 },
-  { id: "ala", nombre: "Ala", img: "/images/urnas/ala.webp", caja: [35.6, 12.6, 42.9, 77.8], aspecto: 0.662, tapa: 0.34, figura: 0.34 },
-  { id: "arcoiris", nombre: "Arcoíris", img: "/images/urnas/arcoiris.webp", caja: [35, 18.5, 44.1, 72], aspecto: 0.735, tapa: 0.32, figura: 0.38 },
-  { id: "libro", nombre: "Libro", img: "/images/urnas/libro.webp", caja: [5, 20.2, 89.9, 76.3], aspecto: 1.414, tapa: 0.18, figura: 0.44 },
+ {id:"luna",nombre:"Luna",img:"/images/urnas/luna.webp",soporte:S(0.52,1.15,0.62,0.72,0.28,1.05)},
+ {id:"clasica",nombre:"Clásica",img:"/images/urnas/clasica.webp",soporte:S(1.62,0.95,0.95,0.86,0.78,0.88)},
+ {id:"corazon",nombre:"Corazón",img:"/images/urnas/corazon.webp",soporte:S(1.58,0.62,0.55,0.42,0.82,0.95)},
+ {id:"casita-lisa",nombre:"Casita lisa",img:"/images/urnas/casita-lisa.webp",soporte:S(1.72,0.55,0.8,0.66,0.72,1.15)},
+ {id:"casita-teja",nombre:"Casita teja",img:"/images/urnas/casita-teja.webp",soporte:S(1.78,0.5,0.75,0.62,0.7,1.05)},
+ {id:"hueso-solido",nombre:"Hueso sólido",img:"/images/urnas/hueso-cromado.webp",soporte:S(0.72,1.25,0.72,0.62,0.36,1.15)},
+ {id:"talavera-pewter",nombre:"Talavera Pewter",img:"/images/urnas/talavera-pewter.webp",soporte:S(1.5,0.9,0.9,0.92,0.72,0.95)},
+ {id:"talavera",nombre:"Talavera",img:"/images/urnas/talavera.webp",soporte:S(1.58,0.82,0.82,0.8,0.76,0.82)},
+ {id:"cofre",nombre:"Cofre",img:"/images/urnas/cofre.webp",soporte:S(1.42,1.05,0.72,0.68,0.66,1.2)},
+ {id:"estrella",nombre:"Estrella acostada",img:"/images/urnas/estrella.webp",soporte:S(0.55,0.9,0.9,0.78,0.28,1.05)},
+ {id:"nube",nombre:"Nube",img:"/images/urnas/nube.webp",soporte:S(1.28,0.95,0.72,0.66,0.62,1.05)},
+ {id:"esfera",nombre:"Esfera",img:"/images/urnas/esfera.webp",soporte:S(1.62,0.55,0.55,0.82,0.8,0.85)},
+ {id:"cilindro",nombre:"Cilindro",img:"/images/urnas/cilindro.webp",soporte:S(1.6,0.95,0.95,0.82,0.8,0.82)},
+ {id:"sol",nombre:"Sol",img:"/images/urnas/sol.webp",soporte:S(1.86,0.62,0.55,0.4,0.92,0.95)},
+ {id:"cruz",nombre:"Cruz religiosa",img:"/images/urnas/cruz.webp",soporte:S(1.98,0.5,0.5,0.36,0.95,0.7)},
+ {id:"ala",nombre:"Ala",img:"/images/urnas/ala.webp",soporte:S(1.82,0.55,0.5,0.38,0.85,0.75)},
+ {id:"arcoiris",nombre:"Arcoíris",img:"/images/urnas/arcoiris.webp",soporte:S(1.58,0.7,0.62,0.42,0.72,1)},
+ {id:"libro",nombre:"Libro",img:"/images/urnas/libro.webp",soporte:S(1.28,1.05,0.7,0.5,0.64,1.2)},
 ];
-type Figura = { id: string; nombre: string; img: string; caja: Caja; aspecto: number };
-const ANIMALES: Figura[] = [
-  { id: "perro", nombre: "Perro", img: "/images/animales/perro.webp", caja: [0, 0, 100, 100], aspecto: 0.556 },
-  { id: "gato", nombre: "Gato", img: "/images/animales/gato.webp", caja: [0, 0, 100, 100], aspecto: 0.635 },
-  { id: "conejo", nombre: "Conejo", img: "/images/animales/conejo.webp", caja: [0, 0, 100, 100], aspecto: 0.535 },
-  { id: "loro", nombre: "Loro", img: "/images/animales/loro.webp", caja: [8, 10, 82, 90], aspecto: 0.447 },
-  { id: "hamster", nombre: "Hámster", img: "/images/animales/hamster.webp", caja: [1.9, 18, 98.1, 82], aspecto: 0.766 },
-  { id: "tortuga", nombre: "Tortuga", img: "/images/animales/tortuga.webp", caja: [0, 29.8, 100, 63], aspecto: 1.227 },
-  { id: "huron", nombre: "Hurón", img: "/images/animales/huron.webp", caja: [0, 0, 100, 98.4], aspecto: 1.186 },
-  { id: "cuyo", nombre: "Cuyo", img: "/images/animales/cuyo.webp", caja: [19, 0, 76, 93], aspecto: 0.853 },
-  { id: "erizo", nombre: "Erizo", img: "/images/animales/erizo.webp", caja: [0, 0, 100, 96.5], aspecto: 1.061 },
-  { id: "iguana", nombre: "Iguana", img: "/images/animales/iguana.webp", caja: [0, 10.9, 100, 78], aspecto: 1.256 },
-  { id: "chinchilla", nombre: "Chinchilla", img: "/images/animales/chinchilla.webp", caja: [12, 3, 88, 91], aspecto: 0.904 },
-  { id: "cerdo", nombre: "Cerdo", img: "/images/animales/cerdo.webp", caja: [0, 10.9, 100, 78.6], aspecto: 0.934 },
+const ANIMALES=[
+ {id:"perro",nombre:"Perro",glb:"/models/animales/perro.glb",img:"/images/animales/perro.webp",alto:0.78},
+ {id:"gato",nombre:"Gato",glb:"/models/animales/gato.glb",img:"/images/animales/gato.webp",alto:0.72},
+ {id:"conejo",nombre:"Conejo",glb:"/models/animales/conejo.glb",img:"/images/animales/conejo.webp",alto:0.74},
+ {id:"loro",nombre:"Loro",glb:"/models/animales/loro.glb",img:"/images/animales/loro.webp",alto:0.7},
+ {id:"hamster",nombre:"Hámster",glb:"/models/animales/hamster.glb",img:"/images/animales/hamster.webp",alto:0.5},
+ {id:"tortuga",nombre:"Tortuga",glb:"/models/animales/tortuga.glb",img:"/images/animales/tortuga.webp",alto:0.42},
 ];
-const ELEMENTOS: Figura[] = [
-  { id: "sol", nombre: "Sol", img: "/images/figuras/sol.webp", caja: [2.7, 0.9, 94.4, 95.6], aspecto: 0.988 },
-  { id: "cruz", nombre: "Cruz religiosa", img: "/images/figuras/cruz.webp", caja: [14.8, 0.8, 70.5, 96.8], aspecto: 0.728 },
-  { id: "ala", nombre: "Ala", img: "/images/figuras/ala.webp", caja: [13, 1, 48, 95], aspecto: 0.505 },
-  { id: "arcoiris", nombre: "Arcoíris", img: "/images/figuras/arcoiris.webp", caja: [0.9, 30.9, 96.8, 65.5], aspecto: 1.478 },
-  { id: "estrella", nombre: "Estrella", img: "/images/figuras/estrella.webp", caja: [19.9, 22.3, 76.3, 74.2], aspecto: 1.028 },
-  { id: "luna", nombre: "Luna", img: "/images/figuras/luna.webp", caja: [15.9, 21.7, 68.1, 74.7], aspecto: 0.912 },
-  { id: "corazon", nombre: "Corazón", img: "/images/figuras/corazon.webp", caja: [12.1, 27.9, 75.7, 68.5], aspecto: 1.106 },
-  { id: "hueso", nombre: "Hueso", img: "/images/figuras/hueso.webp", caja: [10.3, 53.3, 79.3, 43.1], aspecto: 1.839 },
-  { id: "huella", nombre: "Huella", img: "/images/figuras/huella.webp", caja: [23.8, 55.2, 52.1, 41.3], aspecto: 1.261 },
-  { id: "flor", nombre: "Flor", img: "/images/figuras/flor.webp", caja: [22.3, 4.9, 55.2, 91.5], aspecto: 0.603 },
-  { id: "mariposa", nombre: "Mariposa", img: "/images/figuras/mariposa.webp", caja: [3.1, 25.9, 93.9, 70.5], aspecto: 1.332 },
-  { id: "pluma", nombre: "Pluma", img: "/images/figuras/pluma.webp", caja: [31.1, 6.6, 37.7, 89.8], aspecto: 0.42 },
-];
-
+const ELEMENTOS=["sol","cruz","ala","arcoiris","estrella","luna","corazon","hueso","huella","flor","mariposa","pluma"].map(id=>({id,nombre:({sol:"Sol",cruz:"Cruz religiosa",ala:"Ala",arcoiris:"Arcoíris",estrella:"Estrella",luna:"Luna",corazon:"Corazón",hueso:"Hueso",huella:"Huella",flor:"Flor",mariposa:"Mariposa",pluma:"Pluma"} as Record<string,string>)[id],img:`/images/figuras/${id}.webp`}));
 const ACABADOS=[
- {id:"cromada",nombre:"Metálica Cromada (Acabado extra brillante)",corto:"Cromada",filtro:"brightness(1.14) contrast(1.2) saturate(1.06)"},
- {id:"negra",nombre:"Negra brillante",corto:"Negra",filtro:"grayscale(1) brightness(.55) contrast(1.2)"},
- {id:"dorada",nombre:"Dorada brillante",corto:"Dorada",filtro:"sepia(.6) saturate(2.4) hue-rotate(-8deg) brightness(1.05)"},
- {id:"blanca",nombre:"Blanca perlada",corto:"Blanca",filtro:"brightness(1.35) saturate(.25) contrast(.95)"},
- {id:"grafito",nombre:"Grafito",corto:"Grafito",filtro:"grayscale(1) brightness(.8) contrast(1.15)"},
- {id:"cobre",nombre:"Cobre rosado",corto:"Cobre",filtro:"sepia(.65) saturate(1.8) hue-rotate(-22deg) brightness(1.02)"}];
-const RAZAS:Record<string,string[]>={perro:["Golden Retriever","Labrador","Chihuahua","Poodle","Pastor alemán","Bulldog francés","Mestizo","Otra"],gato:["Siamés","Persa","Maine Coon","Doméstico","Otra"],conejo:["Mini lop","Holandés","Angora","Otra"],loro:["Guacamaya","Periquito","Cacatúa","Otra"],hamster:["Sirio","Ruso","Roborovski","Otra"],tortuga:["De tierra","De agua","Otra"],huron:["Sable","Albino","Otra"],cuyo:["Americano","Abisinio","Peruano","Otra"],erizo:["Pigmeo africano","Otra"],iguana:["Verde","Otra"],chinchilla:["Gris estándar","Otra"],cerdo:["Mini pig","Vietnamita","Otra"]};
-const LETRAS=[{id:"clasica",nombre:"Clásica",fuente:"Georgia,serif",estilo:"italic" as const},{id:"elegante",nombre:"Elegante",fuente:"'Palatino Linotype',Georgia,serif",estilo:"italic" as const},{id:"moderna",nombre:"Moderna",fuente:"Inter,system-ui,sans-serif",estilo:"normal" as const},{id:"serif",nombre:"Serif",fuente:"'Times New Roman',serif",estilo:"normal" as const}];
-const ESCENA=1.0;
-function Encajada({img,caja,aspecto,alt,filtro}:{img:string;caja:Caja;aspecto:number;alt:string;filtro?:string}){
- const[x,y,w,h]=caja;return <span className="encajada" style={{aspectRatio:String(aspecto),["--asp" as string]:aspecto} as React.CSSProperties}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={img} alt={alt} draggable={false} style={{width:`${10000/w}%`,left:`${(-x/w)*100}%`,top:`${(-y/h)*100}%`,filter:filtro}}/></span>}
-function Pata({relieve}:{relieve:boolean}){const id=React.useId().replace(/[:]/g,"");return <svg viewBox="0 0 100 100" aria-hidden="true" className="pata-svg" style={{filter:relieve?"drop-shadow(0 3px 3px rgba(0,0,0,.55)) drop-shadow(0 -1px 1px rgba(255,255,255,.5))":"none"}}><defs><radialGradient id={`p${id}`} cx="38%" cy="28%" r="82%"><stop offset="0%" stopColor={relieve?"#fff":"#111"}/><stop offset="48%" stopColor={relieve?"#c9ced6":"#111"}/><stop offset="100%" stopColor={relieve?"#59616d":"#111"}/></radialGradient></defs><g fill={`url(#p${id})`}><ellipse cx="50" cy="68" rx="23" ry="18"/><ellipse cx="19" cy="44" rx="9.5" ry="13.5" transform="rotate(-18 19 44)"/><ellipse cx="39" cy="32" rx="9.5" ry="14.5" transform="rotate(-6 39 32)"/><ellipse cx="61" cy="32" rx="9.5" ry="14.5" transform="rotate(6 61 32)"/><ellipse cx="81" cy="44" rx="9.5" ry="13.5" transform="rotate(18 81 44)"/></g></svg>}
-const TITULOS=["","Elige tu urna","Selecciona un animal","Agrega la serigrafía","Agrega huellas","Vista previa de tu diseño"];
+ {id:"cromo",nombre:"Cromado extra brillante",color:"#e8edf2",metal:0.72,rug:0.08},
+ {id:"negro",nombre:"Negro brillante",color:"#17181c",metal:0.9,rug:0.08},
+ {id:"dorado",nombre:"Dorado brillante",color:"#e7b84f",metal:1,rug:0.06},
+ {id:"blanco",nombre:"Blanco brillante",color:"#f7f3ea",metal:0.35,rug:0.12},
+ {id:"grafito",nombre:"Grafito brillante",color:"#4b5058",metal:1,rug:0.1},
+ {id:"cobre",nombre:"Cobre brillante",color:"#c47a56",metal:1,rug:0.06},
+];
+const VINILOS=[{id:"sin",nombre:"Sin serigrafía",color:""},{id:"negro",nombre:"Negro",color:"#111111"},{id:"blanco",nombre:"Blanco",color:"#ffffff"},{id:"plata",nombre:"Plata",color:"#d7dce2"},{id:"oro",nombre:"Oro",color:"#e8bd55"}];
+const LETRAS=[{id:"clasica",nombre:"Clásica",fuente:"Georgia,serif",estilo:"italic"},{id:"elegante",nombre:"Elegante",fuente:"'Palatino Linotype',Georgia,serif",estilo:"italic"},{id:"moderna",nombre:"Moderna",fuente:"Inter,system-ui,sans-serif",estilo:"normal"},{id:"serif",nombre:"Serif",fuente:"'Times New Roman',serif",estilo:"normal"}];
+type Pestana="urna"|"tapa"|"huella"|"texto"|"acabado";
+function estrella(puntas=5,ext=1,int=0.48){const s=new THREE.Shape();for(let i=0;i<puntas*2;i++){const r=i%2?int:ext,a=(i/(puntas*2))*Math.PI*2-Math.PI/2;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?s.lineTo(x,y):s.moveTo(x,y);}s.closePath();return s;}
+function corazon(){const s=new THREE.Shape();s.moveTo(0,-0.85);s.bezierCurveTo(-1.15,-0.05,-0.85,0.85,-0.38,0.85);s.bezierCurveTo(-0.12,0.85,0,0.62,0,0.45);s.bezierCurveTo(0,0.62,0.12,0.85,0.38,0.85);s.bezierCurveTo(0.85,0.85,1.15,-0.05,0,-0.85);return s;}
+function cruz(){const s=new THREE.Shape();const p:[number,number][]=[[-.22,-1],[.22,-1],[.22,-.18],[.72,-.18],[.72,.28],[.22,.28],[.22,1],[-.22,1],[-.22,.28],[-.72,.28],[-.72,-.18],[-.22,-.18]];p.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();return s;}
+function luna(){const s=new THREE.Shape();s.absarc(0,0,1,Math.PI*0.32,Math.PI*1.68,false);s.absarc(0.42,0,0.82,Math.PI*1.62,Math.PI*0.38,true);return s;}
+function ala(){const s=new THREE.Shape();s.moveTo(-0.55,-1);s.bezierCurveTo(-0.7,0.2,-0.1,0.95,0.75,1.05);s.bezierCurveTo(0.35,0.55,0.55,0.25,0.62,-0.05);s.bezierCurveTo(0.3,0.05,0.42,-0.3,0.42,-0.55);s.bezierCurveTo(0.12,-0.4,0.05,-0.75,-0.05,-1);s.closePath();return s;}
+function arco(){const s=new THREE.Shape();s.absarc(0,0,1,0,Math.PI,false);s.lineTo(-0.58,0);s.absarc(0,0,0.58,Math.PI,0,true);s.closePath();return s;}
+function Extruido({shape,depth=0.55,mat,pos=[0,0,0],rot=[0,0,0],esc=1}:any){const geo=useMemo(()=>{const g=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelThickness:0.06,bevelSize:0.05,bevelSegments:3,curveSegments:40});g.center();return g;},[shape,depth]);return <mesh geometry={geo} material={mat} position={pos} rotation={rot} scale={esc} castShadow receiveShadow/>;}
+function Lathe({puntos,mat}:any){const geo=useMemo(()=>new THREE.LatheGeometry(puntos.map(([x,y]:number[])=>new THREE.Vector2(x,y)),64),[puntos]);return <mesh geometry={geo} material={mat} castShadow receiveShadow/>;}
+function Caja({pos,size,mat,rot=[0,0,0]}:any){return <mesh position={pos} rotation={rot} material={mat} castShadow receiveShadow><boxGeometry args={size}/></mesh>;}
+function Esfera({pos,r,mat,esc=[1,1,1]}:any){return <mesh position={pos} scale={esc} material={mat} castShadow receiveShadow><sphereGeometry args={[r,40,28]}/></mesh>;}
+function Cilindro({pos,r,h,mat,rot=[0,0,0],r2}:any){return <mesh position={pos} rotation={rot} material={mat} castShadow receiveShadow><cylinderGeometry args={[r2??r,r,h,48]}/></mesh>;}
+function CuerpoUrna({id,mat}:{id:string;mat:THREE.Material}){
+ switch(id){
+  case "luna":return <group><Extruido shape={luna()} depth={0.42} mat={mat} pos={[0,0.26,0]} rot={[-Math.PI/2,0,Math.PI]} esc={1.02}/><Cilindro pos={[0,0.5,-0.08]} r={0.42} h={0.07} mat={mat}/></group>;
+  case "clasica":return <group><Lathe mat={mat} puntos={[[0.01,0],[0.62,0],[0.82,0.12],[0.88,0.55],[0.8,1.12],[0.62,1.34],[0.64,1.46],[0.5,1.54],[0.01,1.58]]}/><Cilindro pos={[0,1.6,0]} r={0.48} h={0.08} mat={mat}/></group>;
+  case "corazon":return <group><Extruido shape={corazon()} depth={0.62} mat={mat} pos={[0,0.82,0]} esc={0.92}/><Cilindro pos={[0,1.56,0]} r={0.3} h={0.08} mat={mat}/></group>;
+  case "casita-lisa":case "casita-teja":{const teja=id==="casita-teja";const techo=new THREE.Shape();techo.moveTo(-0.78,0);techo.lineTo(0.78,0);techo.lineTo(0,0.62);techo.closePath();return <group><Caja pos={[0,0.55,0]} size={[1.28,1.1,1.05]} mat={mat}/><Extruido shape={techo} depth={1.12} mat={mat} pos={[0,1.42,0]}/>{teja&&[-0.45,-0.22,0,0.22,0.45].map((x,i)=><Cilindro key={i} pos={[x,1.48-Math.abs(x)*0.55,0.58]} r={0.055} h={1.05} rot={[0,0,Math.PI/2]} mat={mat}/>) }<Cilindro pos={[0,1.7,0]} r={0.24} h={0.07} mat={mat}/></group>;}
+  case "hueso-solido":return <group><Cilindro pos={[0,0.38,0]} r={0.34} h={1.55} rot={[0,0,Math.PI/2]} mat={mat}/>{[[-0.82,0.58],[-0.82,0.2],[0.82,0.58],[0.82,0.2]].map(([x,y],i)=><Esfera key={i} pos={[x,y,0]} r={0.34} mat={mat} esc={[1,1,1.25]}/>) }<Cilindro pos={[0,0.7,0]} r={0.42} h={0.07} mat={mat}/></group>;
+  case "talavera-pewter":case "talavera":return <group><Lathe mat={mat} puntos={[[0.01,0],[0.58,0],[0.86,0.22],[0.94,0.68],[0.8,1.14],[0.58,1.3],[0.6,1.42],[0.01,1.46]]}/><Cilindro pos={[0,1.48,0]} r={0.46} h={0.08} mat={mat}/></group>;
+  case "cofre":return <group><Caja pos={[0,0.5,0]} size={[1.65,1,1.05]} mat={mat}/><Cilindro pos={[0,1,0]} r={0.53} h={1.65} rot={[0,0,Math.PI/2]} mat={mat}/><Caja pos={[0,0.72,0.54]} size={[0.28,0.34,0.06]} mat={mat}/></group>;
+  case "estrella":return <group><Extruido shape={estrella()} depth={0.42} mat={mat} pos={[0,0.27,0]} rot={[-Math.PI/2,0,0]} esc={1.02}/><Cilindro pos={[0,0.53,0]} r={0.4} h={0.07} mat={mat}/></group>;
+  case "nube":return <group>{[[-0.58,0.48,0.52],[0,0.66,0.66],[0.58,0.48,0.52],[-0.3,0.34,0.55],[0.32,0.34,0.55]].map(([x,y,r],i)=><Esfera key={i} pos={[x,y,0]} r={r} mat={mat} esc={[1,0.82,0.78]}/>) }<Cilindro pos={[0,1.26,0]} r={0.42} h={0.07} mat={mat}/></group>;
+  case "esfera":return <group><Esfera pos={[0,0.82,0]} r={0.82} mat={mat}/><Cilindro pos={[0,1.6,0]} r={0.3} h={0.09} mat={mat}/></group>;
+  case "cilindro":return <group><Cilindro pos={[0,0.78,0]} r={0.82} h={1.56} mat={mat}/><Cilindro pos={[0,1.58,0]} r={0.86} h={0.1} mat={mat}/></group>;
+  case "sol":return <group><Extruido shape={estrella(12,1,0.74)} depth={0.5} mat={mat} pos={[0,0.94,0]} esc={0.94}/><Cilindro pos={[0,0.94,0.3]} r={0.52} h={0.14} rot={[Math.PI/2,0,0]} mat={mat}/></group>;
+  case "cruz":return <Extruido shape={cruz()} depth={0.55} mat={mat} pos={[0,0.98,0]} esc={0.98}/>;
+  case "ala":return <Extruido shape={ala()} depth={0.5} mat={mat} pos={[0,0.9,0]} esc={0.92}/>;
+  case "arcoiris":return <group><Extruido shape={arco()} depth={0.62} mat={mat} pos={[0,0.56,0]} esc={1.02}/><Caja pos={[0,0.24,0]} size={[2.02,0.48,0.72]} mat={mat}/></group>;
+  case "libro":return <group><Caja pos={[0,0.64,0]} size={[1.62,1.28,0.92]} mat={mat}/><Cilindro pos={[-0.82,0.64,0]} r={0.16} h={1.28} mat={mat}/><Caja pos={[0.08,1.26,0]} size={[1.42,0.07,0.78]} mat={mat}/></group>;
+  default:return <Cilindro pos={[0,0.8,0]} r={0.8} h={1.6} mat={mat}/>;
+ }
+}
+function Huella3D({especie,relieve,mat,esc=1}:{especie:string;relieve:boolean;mat:THREE.Material;esc?:number}){
+ const dedos=especie==="loro"?3:4;const ancho=especie==="tortuga"?1.25:especie==="hamster"?0.72:1;
+ const pos=dedos===3?[[-0.16,0.2],[0,0.26],[0.16,0.2]]:[[-0.24,0.14],[-0.09,0.24],[0.09,0.24],[0.24,0.14]];
+ return <group scale={[esc*ancho,esc,esc]}><Esfera pos={[0,-0.1,0]} r={0.2} mat={mat} esc={[1.15,0.9,relieve?0.42:0.14]}/>{pos.map(([x,y],i)=><Esfera key={i} pos={[x,y,0]} r={0.085} mat={mat} esc={[0.85,1.25,relieve?0.42:0.14]}/>)}</group>;
+}
+function Elemento3D({id,mat}:{id:string;mat:THREE.Material}){
+ const base=0.34;
+ switch(id){
+  case "sol":return <group position={[0,base,0]}><Extruido shape={estrella(12,0.36,0.27)} depth={0.16} mat={mat}/><Esfera pos={[0,0,0.1]} r={0.19} mat={mat} esc={[1,1,0.55]}/></group>;
+  case "cruz":return <Extruido shape={cruz()} depth={0.16} mat={mat} pos={[0,0.36,0]} esc={0.36}/>;
+  case "ala":return <Extruido shape={ala()} depth={0.15} mat={mat} pos={[0,0.36,0]} esc={0.36}/>;
+  case "arcoiris":return <Extruido shape={arco()} depth={0.18} mat={mat} pos={[0,0.22,0]} esc={0.42}/>;
+  case "estrella":return <Extruido shape={estrella()} depth={0.18} mat={mat} pos={[0,base,0]} esc={0.38}/>;
+  case "luna":return <Extruido shape={luna()} depth={0.18} mat={mat} pos={[0,base,0]} rot={[0,0,Math.PI/2]} esc={0.36}/>;
+  case "corazon":return <Extruido shape={corazon()} depth={0.2} mat={mat} pos={[0,base,0]} esc={0.38}/>;
+  case "hueso":return <group position={[0,0.24,0]}><Cilindro pos={[0,0,0]} r={0.1} h={0.58} rot={[0,0,Math.PI/2]} mat={mat}/>{[[-0.32,0.11],[-0.32,-0.11],[0.32,0.11],[0.32,-0.11]].map(([x,y],i)=><Esfera key={i} pos={[x,y,0]} r={0.13} mat={mat}/>)}</group>;
+  case "huella":return <group position={[0,0.28,0]}><Huella3D especie="perro" relieve mat={mat} esc={0.95}/></group>;
+  case "flor":return <group position={[0,base,0]}>{[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3;return <Esfera key={i} pos={[Math.cos(a)*0.2,Math.sin(a)*0.2,0]} r={0.15} mat={mat} esc={[1,1,0.45]}/>;})}<Esfera pos={[0,0,0.08]} r={0.13} mat={mat} esc={[1,1,0.6]}/></group>;
+  case "mariposa":return <group position={[0,base,0]}>{[-1,1].map(s=><group key={s}><Esfera pos={[s*0.2,0.1,0]} r={0.2} mat={mat} esc={[1.25,0.8,0.28]}/><Esfera pos={[s*0.17,-0.14,0]} r={0.15} mat={mat} esc={[1.15,0.75,0.28]}/></group>)}<Cilindro pos={[0,0,0.03]} r={0.045} h={0.52} mat={mat}/></group>;
+  case "pluma":return <group position={[0,base,0]} rotation={[0,0,-0.35]}><Extruido shape={ala()} depth={0.08} mat={mat} esc={0.34}/><Cilindro pos={[-0.08,-0.18,0.06]} r={0.025} h={0.72} rot={[0,0,0.25]} mat={mat}/></group>;
+  default:return null;
+ }
+}
+function texturaTexto(lineas:string[],color:string,letra:any,corazonOn:boolean){
+ const c=document.createElement("canvas");c.width=1024;c.height=640;const x=c.getContext("2d")!;
+ x.clearRect(0,0,1024,640);x.fillStyle=color;x.textAlign="center";x.textBaseline="middle";
+ const visibles=lineas.filter(Boolean);const alturas=visibles.length===1?[300]:visibles.length===2?[235,390]:[180,320,455];
+ visibles.forEach((t,i)=>{let tam=i===0?150:72;x.font=`${letra.estilo} 700 ${tam}px ${letra.fuente}`;while(x.measureText(t).width>900&&tam>34){tam-=6;x.font=`${letra.estilo} 700 ${tam}px ${letra.fuente}`;}x.fillText(t,512,alturas[i]);});
+ if(corazonOn){x.font="64px Georgia";x.fillText("♥",512,565);}
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(-1,1);return tex;
+}
+function Serigrafia({urna,lineas,color,letra,corazonOn,zona}:any){
+ const tex=useMemo(()=>texturaTexto(lineas,color,letra,corazonOn),[lineas.join("|"),color,letra,corazonOn]);
+ useEffect(()=>()=>tex.dispose(),[tex]);
+ if(zona==="tapa")return <mesh position={[0,urna.soporte.y+0.045,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[Math.min(0.52,urna.soporte.ancho*0.48),48]}/><meshBasicMaterial map={tex} transparent depthWrite={false} polygonOffset polygonOffsetFactor={-2}/></mesh>;
+ const r=Math.max(0.42,urna.soporte.radio);
+ return <mesh position={[0,urna.soporte.frenteY,0]} rotation={[0,0,0]}><cylinderGeometry args={[r+0.012,r+0.012,0.78,48,1,true,-0.62,1.24]}/><meshBasicMaterial map={tex} transparent side={THREE.DoubleSide} depthWrite={false} polygonOffset polygonOffsetFactor={-2}/></mesh>;
+}
+function Camara({vista,controles}:{vista:string;controles:any}){
+ const {camera,invalidate}=useThree();
+ useEffect(()=>{if(vista==="superior")camera.position.set(0,5.4,0.55);else camera.position.set(0,1.55,4.7);camera.lookAt(0,0.85,0);controles.current?.target.set(0,0.85,0);controles.current?.update();invalidate();},[vista]);
+ return null;
+}
 export default function Studio(){
- const[pantalla,setPantalla]=useState(0); //0 inicio 1..5 pasos 45 posición 6 final
- const[urna,setUrna]=useState(URNAS.find(u=>u.id==="cilindro")||URNAS[1]);const[acabado,setAcabado]=useState(ACABADOS[0]);
- const[animal,setAnimal]=useState<Figura|null>(ANIMALES[0]);const[raza,setRaza]=useState("Golden Retriever");
- const[elemento,setElemento]=useState<Figura|null>(null);
- const[nombre,setNombre]=useState("Luna");const[frase,setFrase]=useState("Siempre en mi corazón");const[fechas,setFechas]=useState("2015 – 2024");const[letra,setLetra]=useState(LETRAS[0]);
- const[tipoHuella,setTipoHuella]=useState<"marcada"|"relieve">("relieve");const[ubicacion,setUbicacion]=useState<"tapa"|"frente"|"lado">("tapa");const[posicion,setPosicion]=useState("Tapa - Centro");const[conHuella,setConHuella]=useState(true);
- const[rotacion,setRotacion]=useState(0);const[zoom,setZoom]=useState(1);
- useEffect(()=>{const on=()=>setPantalla(p=>p===45?4:Math.max(0,p-1));window.addEventListener("popstate",on);return()=>window.removeEventListener("popstate",on)},[]);
- const ir=(p:number)=>{history.pushState({p},"");setPantalla(p);window.scrollTo({top:0})};
- const paso=pantalla===45?4:pantalla;
- // Geometría proporcional: figura según alto de ESTE modelo, topes duros.
- const urnaAncho=Math.min(86,74*urna.aspecto/ESCENA),urnaAlto=urnaAncho*ESCENA/urna.aspecto,base=92,top=base-urnaAlto,tapaY=top+urnaAlto*urna.tapa;
- const figAlto=animal?Math.min(urnaAlto*urna.figura,urnaAlto*.68,(urnaAncho*.46*ESCENA)/animal.aspecto,Math.max(10,tapaY-2)):0;
- const figAncho=animal?figAlto*animal.aspecto/ESCENA:0;
- const posHuella:Record<string,[number,number]>={"Tapa - Centro":[50,tapaY+urnaAlto*.16],"Tapa - Derecha":[63,tapaY+urnaAlto*.16],"Tapa - Izquierda":[37,tapaY+urnaAlto*.16],"Frente - Derecha":[62,top+urnaAlto*.48],"Frente - Centro":[50,top+urnaAlto*.48],"Frente - Izquierda":[38,top+urnaAlto*.48],"Lado - Derecho":[70,top+urnaAlto*.55],"Lado - Izquierdo":[30,top+urnaAlto*.55]};
- const[hx,hy]=posHuella[posicion]||[50,top+urnaAlto*.45];
- const escena=(superior=false)=>(<div className={superior?"escena superior-escena":"escena"}>
-   <div className="escena-inner" style={superior?{transform:"scale(1.65) translateY(14%)"}:{transform:`rotate(${rotacion}deg) scale(${zoom})`}}>
-   <div className="pieza" style={{width:`${urnaAncho}%`,bottom:`${100-base}%`}}><Encajada img={urna.img} caja={urna.caja} aspecto={urna.aspecto} alt={`Urna ${urna.nombre}`} filtro={acabado.filtro}/></div>
-   {animal&&<div className="pieza figura" style={{width:`${figAncho}%`,bottom:`${100-tapaY-7}%`}}><Encajada img={animal.img} caja={animal.caja} aspecto={animal.aspecto} alt={`Figura 3D de ${animal.nombre}`} filtro={acabado.filtro}/><span className="sombra"/></div>}
-   {elemento&&<div className="pieza elemento" style={{width:`${Math.min(16,urnaAncho*.22)}%`,left:"50%",top:`${top+urnaAlto*.36}%`}}><Encajada img={elemento.img} caja={elemento.caja} aspecto={elemento.aspecto} alt={elemento.nombre} filtro={acabado.filtro}/></div>}
-   {conHuella&&<div className="huella" style={{left:`${hx}%`,top:`${hy}%`,width:"11%"}}><Pata relieve={tipoHuella==="relieve"}/></div>}
-   <div className="serigrafia" style={{top:`${top+urnaAlto*.70}%`,fontFamily:letra.fuente,fontStyle:letra.estilo}}><strong>{nombre||"Su nombre"}</strong>{frase&&<span>{frase}</span>}{fechas&&<span>{fechas}</span>}<span className="corazon">♥</span></div>
-   <div className="brillo"/></div></div>);
- async function descargar(){const W=1200,H=1200,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d")!;const g=x.createRadialGradient(600,380,80,600,600,900);g.addColorStop(0,"#3a3328");g.addColorStop(1,"#090909");x.fillStyle=g;x.fillRect(0,0,W,H);
-  const cargar=(s:string)=>new Promise<HTMLImageElement>((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=s});
-  const dib=async(img:string,caja:Caja,dx:number,dy:number,dw:number,asp:number)=>{const i=await cargar(img);x.save();x.globalCompositeOperation="screen";x.filter=acabado.filtro;x.drawImage(i,caja[0]/100*i.width,caja[1]/100*i.height,caja[2]/100*i.width,caja[3]/100*i.height,dx,dy,dw,dw/asp);x.restore()};
-  const uw=urnaAncho/100*W;await dib(urna.img,urna.caja,(W-uw)/2,(base-urnaAlto)/100*H,uw,urna.aspecto);
-  if(animal){const fw=figAncho/100*W;await dib(animal.img,animal.caja,(W-fw)/2,tapaY/100*H-fw/animal.aspecto,fw,animal.aspecto)}
-  if(elemento){const ew=Math.min(16,urnaAncho*.22)/100*W;await dib(elemento.img,elemento.caja,(W-ew)/2,(top+urnaAlto*.36)/100*H-ew/elemento.aspecto/2,ew,elemento.aspecto)}
-  x.fillStyle="#111";x.textAlign="center";x.font=`italic 700 76px ${letra.fuente}`;x.fillText(nombre,W/2,(top+urnaAlto*.70)/100*H);x.font="italic 34px Georgia";x.fillText(frase,W/2,(top+urnaAlto*.70)/100*H+48);x.fillText(fechas,W/2,(top+urnaAlto*.70)/100*H+92);
-  const a=document.createElement("a");a.download=`nextli-${urna.id}-${animal?.id||"sin-figura"}.png`;a.href=c.toDataURL("image/png");a.click()}
- async function compartir(){try{if(navigator.share){await navigator.share({title:"Mi urna NEXTLI",text:`Urna ${urna.nombre} para ${nombre}`,url:location.href});return}}catch{} descargar()}
- const cabecera=(titulo:string,p:number)=>(<><div className="barra-superior"><button className="atras" aria-label="Atrás" onClick={()=>ir(pantalla===45?4:Math.max(0,pantalla-1))}>‹</button><div><span className="mini-paso">🐾 Paso {p} de 5</span><h1>{titulo}</h1></div><span className="hueco"/></div>
-  <nav className="progreso" aria-label="Progreso">{[1,2,3,4,5].map(n=><React.Fragment key={n}>{n>1&&<i className={n<=p?"linea hecha":"linea"}/>}<button aria-current={n===p?"step":undefined} className={n===p?"numero actual":n<p?"numero hecho":"numero"} onClick={()=>ir(n)}>{n}</button></React.Fragment>)}</nav></>);
- const tarjeta=(activa:boolean,fn:()=>void,img:string,caja:Caja,asp:number,nom:string)=>(<button key={nom} aria-pressed={activa} className={activa?"tarjeta activa":"tarjeta"} onClick={fn}>{activa&&<span className="check">✓</span>}<span className="mini"><Encajada img={img} caja={caja} aspecto={asp} alt={nom}/></span><span>{nom}</span></button>);
- const siguiente=(fn:()=>void,texto="Siguiente")=><button className="dorado" onClick={fn}>{texto} <span>›</span></button>;
-
- if(pantalla===0)return <main className="telefono inicio"><div className="logo"><span className="pata-logo">🐾</span><strong>NEXTLI</strong><small>Servicios Funerarios</small></div>
-  <p className="lema">Personaliza una urna<br/>con amor para tu mascota</p>{escena()}
-  <ul className="beneficios"><li>Urnas prediseñadas</li><li>Figura de tu animal 3D</li><li>Serigrafía personalizada</li><li>Huellas en tapa o frente</li><li>Vista frontal y ángulo superior</li></ul>
-  {siguiente(()=>ir(1),"Comenzar diseño")}</main>;
-
- if(pantalla===6)return <main className="telefono"><div className="barra-superior"><button className="atras" aria-label="Atrás" onClick={()=>ir(5)}>‹</button><h1 className="titulo-final">🐾 Tu urna está lista</h1><span className="hueco"/></div>
-  <div className="vistas"><figure>{escena()}<figcaption>Vista frontal</figcaption></figure><figure>{escena(true)}<figcaption>Vista en ángulo superior</figcaption></figure></div>
-  <ul className="resumen"><li>✓ Urna: {urna.nombre} · {acabado.nombre}</li><li>✓ Figura: {animal?`${animal.nombre} (${raza}) 3D`:"Sin figura"}{elemento?` · Elemento: ${elemento.nombre}`:""}</li><li>✓ Serigrafía: {nombre}{frase?` · ${frase}`:""}{fechas?` · ${fechas}`:""}</li><li>✓ Huella: {conHuella?`${tipoHuella==="relieve"?"3D en relieve":"Marcada como pisada"} · ${posicion}`:"Sin huella"}</li></ul>
-  <div className="acciones-final"><button className="dorado descargar" onClick={descargar}>⬇ Descargar imagen</button><button className="oscuro" onClick={compartir}>Compartir</button><button className="oscuro" onClick={()=>ir(1)}>✎ Editar diseño</button></div></main>;
-
- return <main className="telefono">{cabecera(pantalla===45?"Continúa (Paso 4 de 5)":TITULOS[paso],paso)}
-  <section className="panel">
-  {pantalla===1&&<><div className="rejilla dos">{URNAS.map(u=>tarjeta(urna.id===u.id,()=>setUrna(u),u.img,u.caja,u.aspecto,u.nombre))}</div>
-   <h2>Acabado</h2><div className="chips">{ACABADOS.map(a=><button key={a.id} aria-pressed={acabado.id===a.id} className={acabado.id===a.id?"chip activo":"chip"} onClick={()=>setAcabado(a)}>{a.corto}</button>)}</div>{escena()}</>}
-  {pantalla===2&&<><div className="rejilla tres">{ANIMALES.map(a=>tarjeta(animal?.id===a.id,()=>{setAnimal(a);setRaza((RAZAS[a.id]||["Otra"])[0])},a.img,a.caja,a.aspecto,a.nombre))}
-   <button aria-pressed={!animal} className={!animal?"tarjeta activa":"tarjeta"} onClick={()=>setAnimal(null)}><span className="mini sin">Otro</span><span>Sin figura</span></button></div>
-   {animal&&<label className="campo">Elige la raza<select value={raza} onChange={e=>setRaza(e.target.value)}>{(RAZAS[animal.id]||["Otra"]).map(r=><option key={r}>{r}</option>)}</select></label>}
-   <h2>Elementos para la tapa</h2><div className="rejilla tres">{ELEMENTOS.map(e=>tarjeta(elemento?.id===e.id,()=>setElemento(elemento?.id===e.id?null:e),e.img,e.caja,e.aspecto,e.nombre))}</div>{escena()}</>}
-  {pantalla===3&&<><label className="campo">Nombre<input value={nombre} maxLength={24} onChange={e=>setNombre(e.target.value)}/></label>
-   <label className="campo">Frase (opcional)<input value={frase} maxLength={40} onChange={e=>setFrase(e.target.value)}/></label>
-   <label className="campo">Fechas (opcional)<input value={fechas} maxLength={20} onChange={e=>setFechas(e.target.value)}/></label>
-   <h2>Estilo de letra</h2><div className="letras">{LETRAS.map(l=><button key={l.id} aria-pressed={letra.id===l.id} className={letra.id===l.id?"letra activa":"letra"} onClick={()=>setLetra(l)}>{letra.id===l.id&&<span className="check">✓</span>}<span style={{fontFamily:l.fuente,fontStyle:l.estilo}}>Aa</span><small>{l.nombre}</small></button>)}</div>{escena()}</>}
-  {pantalla===4&&<><h2>Tipo de huella</h2><div className="opciones-huella">
-   <button aria-pressed={conHuella&&tipoHuella==="marcada"} className={conHuella&&tipoHuella==="marcada"?"opcion activa":"opcion"} onClick={()=>{setConHuella(true);setTipoHuella("marcada")}}><span className="huella-grande"><Pata relieve={false}/></span>Huella marcada<small>(como pisada)</small></button>
-   <button aria-pressed={conHuella&&tipoHuella==="relieve"} className={conHuella&&tipoHuella==="relieve"?"opcion activa":"opcion"} onClick={()=>{setConHuella(true);setTipoHuella("relieve")}}>{conHuella&&tipoHuella==="relieve"&&<span className="check">✓</span>}<span className="huella-grande"><Pata relieve/></span>Huella 3D<small>(en relieve)</small></button></div>
-   <button className={conHuella?"chip":"chip activo"} onClick={()=>setConHuella(!conHuella)}>{conHuella?"Quitar huella":"Sin huella"}</button>
-   <h2>Ubicación de la huella</h2><div className="rejilla tres">
-   {([["tapa","En la tapa (superior)","Tapa - Centro"],["frente","En el frente de la urna","Frente - Centro"],["lado","En el lado (lateral)","Lado - Derecho"]] as const).map(([id,nom,pos])=><button key={id} aria-pressed={ubicacion===id} className={ubicacion===id?"tarjeta activa":"tarjeta"} onClick={()=>{setUbicacion(id);setPosicion(pos)}}>{ubicacion===id&&<span className="check">✓</span>}<span className="mini"><Encajada img={urna.img} caja={urna.caja} aspecto={urna.aspecto} alt={nom}/></span><span>{nom}</span></button>)}
-   </div>{escena()}</>}
-  {pantalla===45&&<><h2>Selecciona la posición</h2><div className="rejilla dos">
-   {(ubicacion==="tapa"?["Tapa - Centro","Tapa - Derecha","Tapa - Izquierda","Frente - Derecha"]:ubicacion==="frente"?["Frente - Centro","Frente - Derecha","Frente - Izquierda","Tapa - Centro"]:["Lado - Derecho","Lado - Izquierdo","Frente - Derecha","Tapa - Centro"]).map(pos=><button key={pos} aria-pressed={posicion===pos} className={posicion===pos?"tarjeta activa":"tarjeta"} onClick={()=>setPosicion(pos)}>{posicion===pos&&<span className="check">✓</span>}<span className="mini"><Encajada img={urna.img} caja={urna.caja} aspecto={urna.aspecto} alt={pos}/></span><span>{pos}</span></button>)}
-   </div><div className="puntos">● ○ ○ ›</div>{escena()}</>}
-  {pantalla===5&&<>{escena()}<div className="giro">⟲ &nbsp;360°&nbsp; ⟳</div>
-   <div className="controles"><button onClick={()=>setRotacion(r=>(r+45)%360)}>⟳ Rotar</button><button onClick={()=>setZoom(z=>z>=1.3?1:+(z+.15).toFixed(2))}>⌕ Zoom</button></div></>}
+ const params=typeof window!=="undefined"?new URLSearchParams(location.search):new URLSearchParams();
+ const [urna,setUrna]=useState(()=>URNAS.find(u=>u.id===params.get("urna"))||URNAS[1]);
+ const [acabado,setAcabado]=useState(ACABADOS[0]);
+ const [tapa,setTapa]=useState<string>(params.get("tapa")||"sin");
+ const [huella,setHuella]=useState(params.get("huella")||"sin");
+ const [huellaZona,setHuellaZona]=useState(params.get("huellaZona")||"tapa");
+ const [especieHuella,setEspecieHuella]=useState("perro");
+ const [vinilo,setVinilo]=useState(VINILOS.find(v=>v.id===params.get("vinilo"))||VINILOS[0]);
+ const [textoZona,setTextoZona]=useState(params.get("textoZona")||"frente");
+ const [nombre,setNombre]=useState(params.get("nombre")||"");
+ const [frase,setFrase]=useState(params.get("frase")||"");
+ const [fechas,setFechas]=useState(params.get("fechas")||"");
+ const [sinFrase,setSinFrase]=useState(!params.get("frase"));
+ const [sinFechas,setSinFechas]=useState(!params.get("fechas"));
+ const [corazonOn,setCorazonOn]=useState(params.get("corazon")==="si");
+ const [letra,setLetra]=useState(LETRAS[0]);
+ const [pestana,setPestana]=useState<Pestana>("urna");
+ const [vista,setVista]=useState(params.get("vista")||"frente");
+ const [guardando,setGuardando]=useState(false);
+ const controles=useRef<any>(null);const lienzo=useRef<HTMLCanvasElement|null>(null);
+ const animal=ANIMALES.find(a=>a.id===tapa);const elemento=ELEMENTOS.find(e=>e.id===tapa);
+ const mat=useMemo(()=>new THREE.MeshPhysicalMaterial({color:acabado.color,metalness:acabado.metal,roughness:Math.max(acabado.rug,0.07),clearcoat:1,clearcoatRoughness:0.04,envMapIntensity:2.6}),[acabado]);
+ const matHuella=useMemo(()=>huella==="relieve"?mat:new THREE.MeshStandardMaterial({color:"#101114",roughness:0.72,metalness:0.15}),[huella,mat]);
+ useEffect(()=>()=>{mat.dispose();},[mat]);
+ async function guardar(){
+  if(!lienzo.current||guardando)return;setGuardando(true);
+  try{
+   const capturar=async(v:string)=>{setVista(v);await new Promise(r=>setTimeout(r,650));return lienzo.current!.toDataURL("image/png");};
+   const frente=await capturar("frente");const superior=await capturar("superior");setVista("frente");
+   const cargar=(s:string)=>new Promise<HTMLImageElement>((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=s;});
+   const [a,b]=await Promise.all([cargar(frente),cargar(superior)]);
+   const c=document.createElement("canvas");c.width=1800;c.height=1250;const x=c.getContext("2d")!;
+   const g=x.createRadialGradient(900,420,80,900,625,1100);g.addColorStop(0,"#3a2f21");g.addColorStop(1,"#070707");x.fillStyle=g;x.fillRect(0,0,1800,1250);
+   x.fillStyle="#e8bd55";x.font="700 54px Georgia";x.textAlign="center";x.fillText("NEXTLI · Servicios Funerarios",900,78);
+   const dib=(img:HTMLImageElement,dx:number)=>{const escala=Math.min(820/img.width,980/img.height);const w=img.width*escala,h=img.height*escala;x.drawImage(img,dx+(820-w)/2,120+(980-h)/2,w,h);};
+   dib(a,40);dib(b,940);x.fillStyle="#fff";x.font="700 42px system-ui";x.fillText("Vista frontal",450,1175);x.fillText("Vista superior",1350,1175);
+   const blob=await new Promise<Blob>((res,rej)=>c.toBlob(v=>v?res(v):rej(new Error("No se pudo crear el PNG")),"image/png"));
+   await deliverFile(blob,`nextli-urna-${urna.id}.png`);
+  }finally{setGuardando(false);}
+ }
+ const tarjeta=(activa:boolean,fn:()=>void,nom:string,img?:string)=>(<button key={nom} aria-pressed={activa} className={activa?"v3-card activa":"v3-card"} onClick={fn}>{img?<span className="v3-mini">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={img} alt=""/></span>:<span className="v3-mini sin">Sin</span>}<span>{nom}</span></button>);
+ const chip=(activa:boolean,fn:()=>void,nom:string)=><button key={nom} aria-pressed={activa} className={activa?"v3-chip activa":"v3-chip"} onClick={fn}>{nom}</button>;
+ return <main className="v3-app">
+  <header className="v3-head"><div><strong>NEXTLI</strong><small>Servicios Funerarios · Personalizador de urnas</small></div>
+   <div className="v3-vistas">{chip(vista==="frente",()=>setVista("frente"),"Frente")}{chip(vista==="superior",()=>setVista("superior"),"Superior")}</div>
+   <button className="v3-guardar" onClick={guardar} disabled={guardando}>{guardando?"Guardando…":"Guardar imagen"}</button></header>
+  <section className="v3-preview" aria-label="Vista previa 3D">
+   <Canvas shadows dpr={[1,2]} gl={{preserveDrawingBuffer:true,antialias:true}} camera={{position:[0,1.55,4.7],fov:36}} onCreated={({gl})=>{lienzo.current=gl.domElement;}}>
+    <color attach="background" args={["#100d0a"]}/><fog attach="fog" args={["#100d0a",8,15]}/>
+    <ambientLight intensity={0.85}/><hemisphereLight args={["#fff4dd","#241a10",1.1]}/><directionalLight position={[3,5,4]} intensity={3.2} castShadow shadow-mapSize={[1024,1024]}/>
+    <pointLight position={[-3,2.5,2]} intensity={12} color="#ffd9a0"/><pointLight position={[3,1.5,-2]} intensity={8} color="#bcd6ff"/>
+    <Suspense fallback={null}>
+     <group position={[0,-0.82,0]}>
+      <CuerpoUrna id={urna.id} mat={mat}/>
+      {animal&&<GlbOrFallback path={animal.glb} material={mat} targetHeight={Math.min(animal.alto,urna.soporte.ancho*0.92)} maxWidth={urna.soporte.ancho} maxDepth={urna.soporte.fondo} bottomY={urna.soporte.y}><group/></GlbOrFallback>}
+      {elemento&&<group position={[0,urna.soporte.y,0]} scale={Math.min(1,urna.soporte.ancho/0.95)}><Elemento3D id={elemento.id} mat={mat}/></group>}
+      {huella!=="sin"&&(huellaZona==="tapa"
+       ?<group position={[urna.soporte.ancho*0.34,urna.soporte.y+0.035,urna.soporte.fondo*0.22]} rotation={[-Math.PI/2,0,0]}><Huella3D especie={animal?.id||especieHuella} relieve={huella==="relieve"} mat={matHuella} esc={0.72}/></group>
+       :<group position={[-urna.soporte.radio*0.48,urna.soporte.frenteY-0.28,urna.soporte.frenteZ+0.035]}><Huella3D especie={animal?.id||especieHuella} relieve={huella==="relieve"} mat={matHuella} esc={0.72}/></group>)}
+      {vinilo.id!=="sin"&&(nombre||(!sinFrase&&frase)||(!sinFechas&&fechas))&&<Serigrafia urna={urna} lineas={[nombre,sinFrase?"":frase,sinFechas?"":fechas]} color={vinilo.color} letra={letra} corazonOn={corazonOn} zona={textoZona}/>}
+     </group>
+     <ContactShadows position={[0,-0.84,0]} opacity={0.72} scale={7} blur={2.4} far={2.2}/>
+     <Environment resolution={256}><group rotation={[-Math.PI/3,0,0]}><Lightformer form="circle" intensity={9} position={[0,5,-9]} scale={2}/><Lightformer intensity={6} position={[-5,1,-1]} scale={[3,0.7,1]}/><Lightformer intensity={6} position={[5,0,0]} scale={[3,0.7,1]}/><Lightformer color="#ffe3b3" intensity={7} position={[0,3,5]} scale={[4,1.2,1]}/></group></Environment>
+    </Suspense>
+    <OrbitControls ref={controles} makeDefault enablePan={false} minDistance={3.1} maxDistance={7.5} target={[0,0.85,0]}/>
+    <Camara vista={vista} controles={controles}/>
+   </Canvas>
+   <span className="v3-ayuda">Gira y acerca con el dedo · {urna.nombre} · {acabado.nombre}</span>
   </section>
-  {pantalla===5?<button className="dorado" onClick={()=>ir(6)}>✓ Generar imagen final</button>:siguiente(()=>ir(pantalla===4?45:pantalla===45?5:pantalla+1))}
- </main>}
+  <nav className="v3-tabs" aria-label="Personalizar">{([["urna","Urna"],["tapa","Tapa"],["huella","Huella"],["texto","Texto"],["acabado","Acabado"]] as [Pestana,string][]).map(([id,nom])=><button key={id} aria-pressed={pestana===id} className={pestana===id?"activa":""} onClick={()=>setPestana(id)}>{nom}</button>)}</nav>
+  <section className="v3-panel">
+   {pestana==="urna"&&<div className="v3-carrusel">{URNAS.map(u=>tarjeta(urna.id===u.id,()=>setUrna(u),u.nombre,u.img))}</div>}
+   {pestana==="tapa"&&<><div className="v3-carrusel">{tarjeta(tapa==="sin",()=>setTapa("sin"),"Sin figura ni elemento")}{ANIMALES.map(a=>tarjeta(tapa===a.id,()=>setTapa(a.id),a.nombre,a.img))}{ELEMENTOS.map(e=>tarjeta(tapa===e.id,()=>setTapa(e.id),e.nombre,e.img))}</div><p className="v3-nota">Animal 3D o elemento 3D, uno a la vez, centrado y apoyado en la tapa.</p></>}
+   {pestana==="huella"&&<><div className="v3-fila">{chip(huella==="sin",()=>setHuella("sin"),"Sin huella")}{chip(huella==="relieve",()=>setHuella("relieve"),"3D en relieve")}{chip(huella==="marcada",()=>setHuella("marcada"),"Marcada como pisada")}</div>
+    <div className="v3-fila">{chip(huellaZona==="tapa",()=>setHuellaZona("tapa"),"En la tapa")}{chip(huellaZona==="frente",()=>setHuellaZona("frente"),"En el frente")}</div>
+    {!animal&&<div className="v3-fila">{ANIMALES.map(a=>chip(especieHuella===a.id,()=>setEspecieHuella(a.id),`Huella de ${a.nombre.toLowerCase()}`))}</div>}</>}
+   {pestana==="texto"&&<div className="v3-texto">
+    <div className="v3-fila">{VINILOS.map(v=>chip(vinilo.id===v.id,()=>setVinilo(v),v.nombre))}</div>
+    <div className="v3-fila">{chip(textoZona==="frente",()=>setTextoZona("frente"),"Costado de frente")}{chip(textoZona==="tapa",()=>setTextoZona("tapa"),"En la tapa")}{LETRAS.map(l=>chip(letra.id===l.id,()=>setLetra(l),l.nombre))}</div>
+    <label>Nombre<input value={nombre} maxLength={26} placeholder="Sin nombre" onChange={e=>setNombre(e.target.value)}/></label>
+    <label>Frase<input value={sinFrase?"":frase} disabled={sinFrase} maxLength={42} placeholder="Sin frase" onChange={e=>setFrase(e.target.value)}/></label>
+    {chip(sinFrase,()=>setSinFrase(!sinFrase),"Sin frase")}
+    <label>Fechas<input value={sinFechas?"":fechas} disabled={sinFechas} maxLength={22} placeholder="Sin fechas" onChange={e=>setFechas(e.target.value)}/></label>
+    {chip(sinFechas,()=>setSinFechas(!sinFechas),"Sin fechas")}{chip(!corazonOn,()=>setCorazonOn(false),"Sin corazón")}{chip(corazonOn,()=>setCorazonOn(true),"Con corazón")}
+   </div>}
+   {pestana==="acabado"&&<div className="v3-carrusel">{ACABADOS.map(a=>tarjeta(acabado.id===a.id,()=>setAcabado(a),a.nombre))}</div>}
+  </section>
+ </main>;
+}

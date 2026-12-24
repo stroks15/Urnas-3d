@@ -41,3 +41,5 @@
 .v3-fila{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}.v3-chip{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #d8c9a8;background:#fffaf0;font-weight:700;color:#17130e}.v3-chip.activa{background:#17130e;color:#f5c542}
 .v3-nota{font-size:13px;color:#5c4c38;margin:4px 2px}
 .v3-texto{display:flex;flex-wrap:wrap;gap:8px;align-items:end;overflow-y:auto;max-height:100%}.v3-texto .v3-fila{flex:1 1 100%}.v3-texto label{display:grid;gap:4px;font-weight:700;font-size:13px;flex:1 1 30%}.v3-texto input{min-height:46px;border:1.5px solid #cfc6b8;border-radius:12px;padding:0 10px;background:#fff;width:100%}
+
+.v3-silueta{width:72px;height:72px;fill:#d9dee5;stroke:#e8bd55;stroke-width:2.5}.v3-mini.muestra{border:1px solid #d8c9a8}.v3-aviso{position:absolute;left:12px;right:12px;top:12px;z-index:5;display:flex;gap:10px;align-items:center;background:rgba(10,10,10,.88);border:1px solid #e8bd55;border-radius:14px;padding:10px;color:#fff;font-size:13px;font-weight:700}.v3-aviso img{width:72px;height:50px;object-fit:cover;border-radius:8px}

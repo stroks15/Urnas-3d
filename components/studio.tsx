@@ -42,7 +42,7 @@ const ELEMENTOS=["sol","cruz","ala","arcoiris","estrella","luna","corazon","hues
 const ACABADOS=[
  {id:"cromo",nombre:"Cromado extra brillante",color:"#e8edf2",metal:0.72,rug:0.08},
  {id:"negro",nombre:"Negro brillante",color:"#17181c",metal:0.9,rug:0.08},
- {id:"dorado",nombre:"Dorado brillante",color:"#e7b84f",metal:1,rug:0.06},
+ {id:"dorado",nombre:"Dorado brillante",color:"#f2c14e",metal:0.82,rug:0.12},
  {id:"blanco",nombre:"Blanco brillante",color:"#f7f3ea",metal:0.35,rug:0.12},
  {id:"grafito",nombre:"Grafito brillante",color:"#4b5058",metal:1,rug:0.1},
  {id:"cobre",nombre:"Cobre brillante",color:"#c47a56",metal:1,rug:0.06},
@@ -98,7 +98,7 @@ function Elemento3D({id,mat}:{id:string;mat:THREE.Material}){
   case "luna":return <Extruido shape={luna()} depth={0.18} mat={mat} pos={[0,base,0]} rot={[0,0,Math.PI/2]} esc={0.36}/>;
   case "corazon":return <Extruido shape={corazon()} depth={0.2} mat={mat} pos={[0,base,0]} esc={0.38}/>;
   case "hueso":return <group position={[0,0.24,0]}><Cilindro pos={[0,0,0]} r={0.1} h={0.58} rot={[0,0,Math.PI/2]} mat={mat}/>{[[-0.32,0.11],[-0.32,-0.11],[0.32,0.11],[0.32,-0.11]].map(([x,y],i)=><Esfera key={i} pos={[x,y,0]} r={0.13} mat={mat}/>)}</group>;
-  case "huella":return <group position={[0,0.28,0]}><Huella3D especie="perro" relieve mat={mat} esc={0.95}/></group>;
+  case "huella":return <group position={[0,0.28,0]}><Huella3D especie="perro" relieve mat={mat} esc={0.68}/></group>;
   case "flor":return <group position={[0,base,0]}>{[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3;return <Esfera key={i} pos={[Math.cos(a)*0.2,Math.sin(a)*0.2,0]} r={0.15} mat={mat} esc={[1,1,0.45]}/>;})}<Esfera pos={[0,0,0.08]} r={0.13} mat={mat} esc={[1,1,0.6]}/></group>;
   case "mariposa":return <group position={[0,base,0]}>{[-1,1].map(s=><group key={s}><Esfera pos={[s*0.2,0.1,0]} r={0.2} mat={mat} esc={[1.25,0.8,0.28]}/><Esfera pos={[s*0.17,-0.14,0]} r={0.15} mat={mat} esc={[1.15,0.75,0.28]}/></group>)}<Cilindro pos={[0,0,0.03]} r={0.045} h={0.52} mat={mat}/></group>;
   case "pluma":return <group position={[0,base,0]} rotation={[0,0,-0.35]}><Extruido shape={ala()} depth={0.08} mat={mat} esc={0.34}/><Cilindro pos={[-0.08,-0.18,0.06]} r={0.025} h={0.72} rot={[0,0,0.25]} mat={mat}/></group>;
@@ -111,7 +111,7 @@ function texturaTexto(lineas:string[],color:string,letra:any,corazonOn:boolean){
  const visibles=lineas.filter(Boolean);const alturas=visibles.length===1?[300]:visibles.length===2?[235,390]:[180,320,455];
  visibles.forEach((t,i)=>{let tam=i===0?150:72;x.font=`${letra.estilo} 700 ${tam}px ${letra.fuente}`;while(x.measureText(t).width>900&&tam>34){tam-=6;x.font=`${letra.estilo} 700 ${tam}px ${letra.fuente}`;}x.fillText(t,512,alturas[i]);});
  if(corazonOn){x.font="64px Georgia";x.fillText("♥",512,565);}
- const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(-1,1);return tex;
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;return tex;
 }
 function Serigrafia({urna,lineas,color,letra,corazonOn,zona}:any){
  const tex=useMemo(()=>texturaTexto(lineas,color,letra,corazonOn),[lineas.join("|"),color,letra,corazonOn]);
@@ -122,7 +122,7 @@ function Serigrafia({urna,lineas,color,letra,corazonOn,zona}:any){
 }
 function Camara({vista,controles}:{vista:string;controles:any}){
  const {camera,invalidate}=useThree();
- useEffect(()=>{if(vista==="superior")camera.position.set(0,5.4,0.55);else camera.position.set(0,1.55,4.7);camera.lookAt(0,0.85,0);controles.current?.target.set(0,0.85,0);controles.current?.update();invalidate();},[vista]);
+ useEffect(()=>{if(vista==="superior")camera.position.set(0,5.8,0.7);else camera.position.set(0,0.75,5.6);camera.lookAt(0,0.05,0);controles.current?.target.set(0,0.05,0);controles.current?.update();invalidate();},[vista]);
  return null;
 }
 export default function Studio(){
@@ -144,11 +144,11 @@ export default function Studio(){
  const [letra,setLetra]=useState(LETRAS[0]);
  const [pestana,setPestana]=useState<Pestana>("urna");
  const [vista,setVista]=useState(params.get("vista")||"frente");
- const [guardando,setGuardando]=useState(false);
+ const [guardando,setGuardando]=useState(false);const [aviso,setAviso]=useState("");const [miniGuardada,setMiniGuardada]=useState("");
  const controles=useRef<any>(null);const lienzo=useRef<HTMLCanvasElement|null>(null);
  const animal=ANIMALES.find(a=>a.id===tapa);const elemento=ELEMENTOS.find(e=>e.id===tapa);
- const mat=useMemo(()=>new THREE.MeshPhysicalMaterial({color:acabado.color,metalness:acabado.metal,roughness:Math.max(acabado.rug,0.07),clearcoat:1,clearcoatRoughness:0.04,envMapIntensity:2.6}),[acabado]);
- const matHuella=useMemo(()=>huella==="relieve"?mat:new THREE.MeshStandardMaterial({color:"#101114",roughness:0.72,metalness:0.15}),[huella,mat]);
+ const mat=useMemo(()=>new THREE.MeshPhysicalMaterial({color:acabado.color,metalness:acabado.metal,roughness:Math.max(acabado.rug,0.07),clearcoat:1,clearcoatRoughness:0.04,envMapIntensity:3.4,emissive:new THREE.Color(acabado.color).multiplyScalar(0.08)}),[acabado]);
+ const matHuella=useMemo(()=>new THREE.MeshPhysicalMaterial({color:huella==="relieve"?"#2b2f36":"#0c0d10",metalness:0.55,roughness:0.32,clearcoat:1,envMapIntensity:2}),[huella]);
  useEffect(()=>()=>{mat.dispose();},[mat]);
  async function guardar(){
   if(!lienzo.current||guardando)return;setGuardando(true);
@@ -163,17 +163,20 @@ export default function Studio(){
    const dib=(img:HTMLImageElement,dx:number)=>{const escala=Math.min(820/img.width,980/img.height);const w=img.width*escala,h=img.height*escala;x.drawImage(img,dx+(820-w)/2,120+(980-h)/2,w,h);};
    dib(a,40);dib(b,940);x.fillStyle="#fff";x.font="700 42px system-ui";x.fillText("Vista frontal",450,1175);x.fillText("Vista superior",1350,1175);
    const blob=await new Promise<Blob>((res,rej)=>c.toBlob(v=>v?res(v):rej(new Error("No se pudo crear el PNG")),"image/png"));
-   await deliverFile(blob,`nextli-urna-${urna.id}.png`);
-  }finally{setGuardando(false);}
+   if(blob.size<10000)throw new Error("El PNG salió vacío, inténtalo otra vez");
+   const nombreArchivo=`nextli-urna-${urna.id}.png`;await deliverFile(blob,nombreArchivo);
+   setMiniGuardada(URL.createObjectURL(blob));setAviso(`Imagen guardada y verificada: ${nombreArchivo} · ${Math.round(blob.size/1024)} KB · frente y superior`);
+  }catch(e:any){setAviso(`No se pudo guardar: ${e?.message||e}`);}finally{setGuardando(false);}
  }
- const tarjeta=(activa:boolean,fn:()=>void,nom:string,img?:string)=>(<button key={nom} aria-pressed={activa} className={activa?"v3-card activa":"v3-card"} onClick={fn}>{img?<span className="v3-mini">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={img} alt=""/></span>:<span className="v3-mini sin">Sin</span>}<span>{nom}</span></button>);
+ const silueta=(id:string)=>{const formas:Record<string,string>={luna:"M15 62 A38 38 0 1 0 85 62 A30 30 0 1 1 15 62",clasica:"M30 22 h40 l6 14 v34 a10 10 0 0 1 -10 10 h-32 a10 10 0 0 1 -10 -10 v-34 z","casita-lisa":"M18 48 L50 20 L82 48 V82 H18 Z","casita-teja":"M14 50 L50 18 L86 50 M22 44 V82 H78 V44",corazon:"M50 84 C18 60 20 28 38 26 C47 25 50 34 50 40 C50 34 53 25 62 26 C80 28 82 60 50 84","hueso-solido":"M24 34 a12 12 0 1 1 8 20 h36 a12 12 0 1 1 8 -20 a12 12 0 1 0 -8 20 H32 a12 12 0 1 0 -8 -20",sol:"M50 14 L58 34 L78 26 L70 46 L90 50 L70 58 L78 78 L58 68 L50 88 L42 68 L22 78 L30 58 L10 50 L30 46 L22 26 L42 34 Z",cruz:"M42 14 h16 v24 h24 v16 h-24 v32 h-16 v-32 h-24 v-16 h24 z",ala:"M28 86 C24 48 44 22 82 14 C66 34 70 46 76 58 C60 52 58 66 60 78 C46 68 38 78 28 86",arcoiris:"M16 82 a34 34 0 0 1 68 0 h-16 a18 18 0 0 0 -36 0 z",estrella:"M50 14 L60 40 L88 42 L66 60 L74 88 L50 70 L26 88 L34 60 L12 42 L40 40 Z",nube:"M28 78 a16 16 0 0 1 2-32 a20 20 0 0 1 38-6 a16 16 0 0 1 4 38 z",esfera:"M50 16 a34 34 0 1 0 0 68 a34 34 0 1 0 0-68",cilindro:"M26 24 h48 v56 h-48 z",cofre:"M16 42 a34 20 0 0 1 68 0 v40 h-68 z",libro:"M28 18 h48 v64 h-48 z M28 18 a10 32 0 0 0 0 64","talavera-pewter":"M34 20 h32 l10 18 v32 a12 12 0 0 1 -12 12 h-28 a12 12 0 0 1 -12 -12 v-32 z",talavera:"M36 20 h28 l8 16 v34 a10 10 0 0 1 -10 10 h-24 a10 10 0 0 1 -10 -10 v-34 z"};return <svg viewBox="0 0 100 100" className="v3-silueta" aria-hidden="true"><path d={formas[id]||formas.cilindro}/></svg>;};
+ const tarjeta=(activa:boolean,fn:()=>void,nom:string,img?:string,color?:string,id?:string)=>(<button key={nom} aria-pressed={activa} className={activa?"v3-card activa":"v3-card"} onClick={fn}>{id?<span className="v3-mini">{silueta(id)}</span>:color?<span className="v3-mini muestra" style={{background:`radial-gradient(circle at 32% 28%,#ffffffcc,transparent 42%),linear-gradient(145deg,${color},#111)`}}/>:img?<span className="v3-mini">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={img} alt=""/></span>:<span className="v3-mini sin">Sin</span>}<span>{nom}</span></button>);
  const chip=(activa:boolean,fn:()=>void,nom:string)=><button key={nom} aria-pressed={activa} className={activa?"v3-chip activa":"v3-chip"} onClick={fn}>{nom}</button>;
  return <main className="v3-app">
   <header className="v3-head"><div><strong>NEXTLI</strong><small>Servicios Funerarios · Personalizador de urnas</small></div>
    <div className="v3-vistas">{chip(vista==="frente",()=>setVista("frente"),"Frente")}{chip(vista==="superior",()=>setVista("superior"),"Superior")}</div>
    <button className="v3-guardar" onClick={guardar} disabled={guardando}>{guardando?"Guardando…":"Guardar imagen"}</button></header>
   <section className="v3-preview" aria-label="Vista previa 3D">
-   <Canvas shadows dpr={[1,2]} gl={{preserveDrawingBuffer:true,antialias:true}} camera={{position:[0,1.55,4.7],fov:36}} onCreated={({gl})=>{lienzo.current=gl.domElement;}}>
+   <Canvas shadows dpr={[1,2]} gl={{preserveDrawingBuffer:true,antialias:true}} camera={{position:[0,0.75,5.6],fov:38}} onCreated={({gl})=>{lienzo.current=gl.domElement;}}>
     <color attach="background" args={["#100d0a"]}/><fog attach="fog" args={["#100d0a",8,15]}/>
     <ambientLight intensity={0.85}/><hemisphereLight args={["#fff4dd","#241a10",1.1]}/><directionalLight position={[3,5,4]} intensity={3.2} castShadow shadow-mapSize={[1024,1024]}/>
     <pointLight position={[-3,2.5,2]} intensity={12} color="#ffd9a0"/><pointLight position={[3,1.5,-2]} intensity={8} color="#bcd6ff"/>
@@ -183,21 +186,21 @@ export default function Studio(){
       {animal&&<GlbOrFallback path={animal.glb} material={mat} targetHeight={Math.min(animal.alto,urna.soporte.ancho*0.92)} maxWidth={urna.soporte.ancho} maxDepth={urna.soporte.fondo} bottomY={urna.soporte.y}><group/></GlbOrFallback>}
       {elemento&&<group position={[0,urna.soporte.y,0]} scale={Math.min(1,urna.soporte.ancho/0.95)}><Elemento3D id={elemento.id} mat={mat}/></group>}
       {huella!=="sin"&&(huellaZona==="tapa"
-       ?<group position={[urna.soporte.ancho*0.34,urna.soporte.y+0.035,urna.soporte.fondo*0.22]} rotation={[-Math.PI/2,0,0]}><Huella3D especie={animal?.id||especieHuella} relieve={huella==="relieve"} mat={matHuella} esc={0.72}/></group>
-       :<group position={[-urna.soporte.radio*0.48,urna.soporte.frenteY-0.28,urna.soporte.frenteZ+0.035]}><Huella3D especie={animal?.id||especieHuella} relieve={huella==="relieve"} mat={matHuella} esc={0.72}/></group>)}
+       ?<group position={[urna.soporte.ancho*0.24,urna.soporte.y+0.06,urna.soporte.fondo*0.26]} rotation={[-Math.PI/2,0,Math.PI]}><Huella3D especie={animal?.id||especieHuella} relieve={huella==="relieve"} mat={matHuella} esc={0.68}/></group>
+       :<group position={[-urna.soporte.radio*0.55,urna.soporte.frenteY-0.38,Math.sqrt(Math.max(0.05,urna.soporte.radio**2-(urna.soporte.radio*0.55)**2))+0.045]}><Huella3D especie={animal?.id||especieHuella} relieve={huella==="relieve"} mat={matHuella} esc={0.68}/></group>)}
       {vinilo.id!=="sin"&&(nombre||(!sinFrase&&frase)||(!sinFechas&&fechas))&&<Serigrafia urna={urna} lineas={[nombre,sinFrase?"":frase,sinFechas?"":fechas]} color={vinilo.color} letra={letra} corazonOn={corazonOn} zona={textoZona}/>}
      </group>
      <ContactShadows position={[0,-0.84,0]} opacity={0.72} scale={7} blur={2.4} far={2.2}/>
      <Environment resolution={256}><group rotation={[-Math.PI/3,0,0]}><Lightformer form="circle" intensity={9} position={[0,5,-9]} scale={2}/><Lightformer intensity={6} position={[-5,1,-1]} scale={[3,0.7,1]}/><Lightformer intensity={6} position={[5,0,0]} scale={[3,0.7,1]}/><Lightformer color="#ffe3b3" intensity={7} position={[0,3,5]} scale={[4,1.2,1]}/></group></Environment>
     </Suspense>
-    <OrbitControls ref={controles} makeDefault enablePan={false} minDistance={3.1} maxDistance={7.5} target={[0,0.85,0]}/>
+    <OrbitControls ref={controles} makeDefault enablePan={false} minDistance={3.4} maxDistance={8.5} target={[0,0.05,0]}/>
     <Camara vista={vista} controles={controles}/>
    </Canvas>
-   <span className="v3-ayuda">Gira y acerca con el dedo · {urna.nombre} · {acabado.nombre}</span>
+   {aviso&&<div className="v3-aviso" role="status">{miniGuardada&&<img src={miniGuardada} alt="Imagen guardada"/>}<span>{aviso}</span></div>}<span className="v3-ayuda">Gira y acerca con el dedo · {urna.nombre} · {acabado.nombre}</span>
   </section>
   <nav className="v3-tabs" aria-label="Personalizar">{([["urna","Urna"],["tapa","Tapa"],["huella","Huella"],["texto","Texto"],["acabado","Acabado"]] as [Pestana,string][]).map(([id,nom])=><button key={id} aria-pressed={pestana===id} className={pestana===id?"activa":""} onClick={()=>setPestana(id)}>{nom}</button>)}</nav>
   <section className="v3-panel">
-   {pestana==="urna"&&<div className="v3-carrusel">{URNAS.map(u=>tarjeta(urna.id===u.id,()=>setUrna(u),u.nombre,u.img))}</div>}
+   {pestana==="urna"&&<div className="v3-carrusel">{URNAS.map(u=>tarjeta(urna.id===u.id,()=>setUrna(u),u.nombre,undefined,undefined,u.id))}</div>}
    {pestana==="tapa"&&<><div className="v3-carrusel">{tarjeta(tapa==="sin",()=>setTapa("sin"),"Sin figura ni elemento")}{ANIMALES.map(a=>tarjeta(tapa===a.id,()=>setTapa(a.id),a.nombre,a.img))}{ELEMENTOS.map(e=>tarjeta(tapa===e.id,()=>setTapa(e.id),e.nombre,e.img))}</div><p className="v3-nota">Animal 3D o elemento 3D, uno a la vez, centrado y apoyado en la tapa.</p></>}
    {pestana==="huella"&&<><div className="v3-fila">{chip(huella==="sin",()=>setHuella("sin"),"Sin huella")}{chip(huella==="relieve",()=>setHuella("relieve"),"3D en relieve")}{chip(huella==="marcada",()=>setHuella("marcada"),"Marcada como pisada")}</div>
     <div className="v3-fila">{chip(huellaZona==="tapa",()=>setHuellaZona("tapa"),"En la tapa")}{chip(huellaZona==="frente",()=>setHuellaZona("frente"),"En el frente")}</div>
@@ -211,7 +214,7 @@ export default function Studio(){
     <label>Fechas<input value={sinFechas?"":fechas} disabled={sinFechas} maxLength={22} placeholder="Sin fechas" onChange={e=>setFechas(e.target.value)}/></label>
     {chip(sinFechas,()=>setSinFechas(!sinFechas),"Sin fechas")}{chip(!corazonOn,()=>setCorazonOn(false),"Sin corazón")}{chip(corazonOn,()=>setCorazonOn(true),"Con corazón")}
    </div>}
-   {pestana==="acabado"&&<div className="v3-carrusel">{ACABADOS.map(a=>tarjeta(acabado.id===a.id,()=>setAcabado(a),a.nombre))}</div>}
+   {pestana==="acabado"&&<div className="v3-carrusel">{ACABADOS.map(a=>tarjeta(acabado.id===a.id,()=>setAcabado(a),a.nombre,undefined,a.color))}</div>}
   </section>
  </main>;
 }
